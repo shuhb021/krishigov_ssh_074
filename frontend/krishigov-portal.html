@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KrishiGov — Smart Agriculture E-Governance Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  :root {
+    --forest: #0B3D1E;
+    --forest-mid: #145C2F;
+    --emerald: #1A8040;
+    --lime: #34C05A;
+    --mint: #A8EDBE;
+    --saffron: #F5A623;
+    --gold: #E8890C;
+    --cream: #FAFAF5;
+    --paper: #F4F1E8;
+    --ink: #141414;
+    --ink-mid: #2D2D2D;
+    --muted: #6B7280;
+    --line: #E5E3DC;
+    --white: #FFFFFF;
+    --red: #E53E3E;
+    --blue: #2B6CB0;
+    --sky: #EBF8FF;
+    --r: 12px;
+    --r-lg: 20px;
+    --shadow: 0 2px 16px rgba(11,61,30,0.1);
+    --shadow-lg: 0 8px 40px rgba(11,61,30,0.18);
+    --shadow-xl: 0 20px 80px rgba(11,61,30,0.22);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; font-size: 16px; }
+  body { font-family: 'Bricolage Grotesque', sans-serif; background: var(--cream); color: var(--ink); overflow-x: hidden; cursor: default; }
+
+  /* ========== SPLASH ========== */
+  #splash {
+    position: fixed; inset: 0; z-index: 10000;
+    background: var(--forest);
+    display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 24px;
+    transition: opacity 0.8s ease 0.2s, visibility 0.8s ease 0.2s;
+  }
+  #splash.gone { opacity: 0; visibility: hidden; pointer-events: none; }
+  .splash-emblem {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--saffron), var(--gold));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; animation: pulse 1.5s ease infinite;
+  }
+  @keyframes pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(245,166,35,0.4); } 50% { box-shadow: 0 0 0 20px rgba(245,166,35,0); } }
+  .splash-name { font-family: 'Clash Display', sans-serif; font-size: 2.4rem; font-weight: 700; color: #fff; letter-spacing: -0.5px; }
+  .splash-name b { color: var(--saffron); }
+  .splash-tagline { font-size: 0.85rem; color: rgba(255,255,255,0.5); letter-spacing: 3px; text-transform: uppercase; }
+  .splash-track { width: 240px; height: 2px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+  .splash-fill { height: 100%; background: linear-gradient(90deg, var(--lime), var(--saffron)); border-radius: 99px; animation: fillup 2s cubic-bezier(0.4,0,0.2,1) forwards; }
+  @keyframes fillup { from { width: 0 } to { width: 100% } }
+
+  /* ========== TOAST ========== */
+  #toast-container { position: fixed; top: 80px; right: 20px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+  .toast {
+    background: var(--ink); color: #fff; padding: 12px 20px; border-radius: 10px;
+    font-size: 0.85rem; font-weight: 500; max-width: 320px;
+    display: flex; align-items: center; gap: 10px;
+    transform: translateX(120%); opacity: 0;
+    transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events: none; border-left: 3px solid var(--lime);
+  }
+  .toast.show { transform: translateX(0); opacity: 1; }
+  .toast.success { border-left-color: var(--lime); }
+  .toast.error { border-left-color: #FC8181; }
+  .toast.info { border-left-color: var(--saffron); }
+
+  /* ========== NAV ========== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000; height: 64px;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 2rem;
+    background: rgba(11,61,30,0.96); backdrop-filter: blur(24px) saturate(200%);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .nav-logo { font-family: 'Clash Display', sans-serif; font-size: 1.5rem; font-weight: 700; color: #fff; text-decoration: none; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+  .nav-logo .logo-mark { width: 32px; height: 32px; background: var(--saffron); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 0.9rem; }
+  .nav-logo span { color: var(--saffron); }
+  .nav-center { display: flex; gap: 2px; align-items: center; }
+  .nav-link { color: rgba(255,255,255,0.75); font-size: 0.875rem; font-weight: 500; padding: 6px 14px; border-radius: 8px; cursor: pointer; transition: all 0.2s; border: none; background: none; font-family: 'Bricolage Grotesque', sans-serif; }
+  .nav-link:hover, .nav-link.active { color: #fff; background: rgba(255,255,255,0.1); }
+  .nav-right { display: flex; align-items: center; gap: 8px; }
+  .lang-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15); color: rgba(255,255,255,0.85); padding: 5px 12px; border-radius: 8px; font-size: 0.8rem; cursor: pointer; font-family: 'Bricolage Grotesque', sans-serif; transition: all 0.2s; }
+  .lang-btn:hover { background: rgba(255,255,255,0.15); }
+  .nav-login { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 7px 18px; border-radius: 8px; font-size: 0.875rem; font-weight: 600; cursor: pointer; font-family: 'Bricolage Grotesque', sans-serif; transition: all 0.2s; }
+  .nav-login:hover { background: rgba(255,255,255,0.2); }
+  .nav-register { background: var(--saffron); border: none; color: var(--ink); padding: 7px 18px; border-radius: 8px; font-size: 0.875rem; font-weight: 700; cursor: pointer; font-family: 'Bricolage Grotesque', sans-serif; transition: all 0.2s; }
+  .nav-register:hover { background: var(--gold); transform: translateY(-1px); box-shadow: 0 4px 16px rgba(245,166,35,0.4); }
+  .hamburger { display: none; background: none; border: none; color: #fff; font-size: 1.3rem; cursor: pointer; }
+
+  /* ========== MOBILE NAV ========== */
+  .mob-nav { position: fixed; inset: 0; background: var(--forest); z-index: 999; padding: 80px 2rem 2rem; flex-direction: column; gap: 4px; display: none; }
+  .mob-nav.open { display: flex; }
+  .mob-nav a { color: rgba(255,255,255,0.9); font-size: 1.1rem; font-weight: 600; padding: 14px 16px; border-radius: 12px; cursor: pointer; transition: background 0.2s; }
+  .mob-nav a:hover { background: rgba(255,255,255,0.1); }
+
+  /* ========== HERO ========== */
+  .hero {
+    min-height: 100vh; padding-top: 64px;
+    background: var(--forest);
+    position: relative; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .hero-noise {
+    position: absolute; inset: 0; opacity: 0.04;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 200px;
+  }
+  .hero-glow { position: absolute; width: 600px; height: 600px; border-radius: 50%; background: radial-gradient(circle, rgba(52,192,90,0.15) 0%, transparent 70%); top: -100px; left: -100px; pointer-events: none; }
+  .hero-glow2 { position: absolute; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(245,166,35,0.1) 0%, transparent 70%); bottom: 0; right: 0; pointer-events: none; }
+  .ticker-bar { background: var(--saffron); padding: 9px 0; overflow: hidden; flex-shrink: 0; }
+  .ticker-track { display: flex; gap: 80px; animation: ticker 30s linear infinite; white-space: nowrap; }
+  .ticker-track:hover { animation-play-state: paused; cursor: default; }
+  .ticker-item { font-size: 0.78rem; font-weight: 700; color: var(--forest); display: flex; align-items: center; gap: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  @keyframes ticker { 0% { transform: translateX(0) } 100% { transform: translateX(-50%) } }
+  .hero-body { flex: 1; display: flex; align-items: center; position: relative; z-index: 2; }
+  .hero-inner { max-width: 1200px; margin: 0 auto; padding: 5rem 2rem; width: 100%; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 5rem; align-items: center; }
+  .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; background: rgba(52,192,90,0.15); border: 1px solid rgba(52,192,90,0.3); color: var(--lime); padding: 5px 14px; border-radius: 99px; font-size: 0.75rem; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 20px; }
+  .hero-eyebrow span { width: 6px; height: 6px; background: var(--lime); border-radius: 50%; animation: blink 1.5s ease infinite; }
+  @keyframes blink { 0%,100% { opacity: 1 } 50% { opacity: 0 } }
+  .hero h1 { font-family: 'Clash Display', sans-serif; font-size: clamp(2.6rem, 5vw, 4rem); font-weight: 700; color: #fff; line-height: 1.1; letter-spacing: -1px; margin-bottom: 20px; }
+  .hero h1 em { font-style: normal; color: var(--saffron); }
+  .hero-desc { color: rgba(255,255,255,0.6); font-size: 1.05rem; line-height: 1.75; margin-bottom: 36px; max-width: 480px; }
+  .hero-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 48px; }
+  .cta-primary { background: var(--saffron); color: var(--forest); padding: 13px 28px; border-radius: 10px; font-weight: 800; font-size: 0.9rem; border: none; cursor: pointer; font-family: 'Bricolage Grotesque', sans-serif; transition: all 0.25s; display: flex; align-items: center; gap: 8px; }
+  .cta-primary:hover { background: var(--gold); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(245,166,35,0.45); }
+  .cta-secondary { background: transparent; color: rgba(255,255,255,0.9); padding: 13px 28px; border-radius: 10px; font-weight: 600; font-size: 0.9rem; border: 1px solid rgba(255,255,255,0.25); cursor: pointer; font-family: 'Bricolage Grotesque', sans-serif; transition: all 0.25s; display: flex; align-items: center; gap: 8px; }
+  .cta-secondary:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.4); }
+  .hero-trust { display: flex; align-items: center; gap: 16px; }
+  .trust-avatars { display: flex; }
+  .trust-av { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--forest); margin-left: -8px; background: linear-gradient(135deg, var(--emerald), var(--lime)); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; color: #fff; font-weight: 700; }
+  .trust-text { font-size: 0.82rem; color: rgba(255,255,255,0.6); }
+  .trust-text b { color: rgba(255,255,255,0.9); }
+  .hero-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .hcard { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 22px; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden; }
+  .hcard::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(52,192,90,0.08), transparent); opacity: 0; transition: opacity 0.3s; border-radius: inherit; }
+  .hcard:hover { border-color: rgba(52,192,90,0.4); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+  .hcard:hover::after { opacity: 1; }
+  .hcard-icon { font-size: 1.4rem; margin-bottom: 10px; }
+  .hcard-num { font-family: 'Clash Display', sans-serif; font-size: 1.9rem; font-weight: 700; color: var(--saffron); line-height: 1; }
+  .hcard-label { font-size: 0.78rem; color: rgba(255,255,255,0.5); margin-top: 4px; }
+  .hcard-arrow { position: absolute; top: 16px; right: 16px; color: rgba(255,255,255,0.2); font-size: 0.75rem; transition: all 0.3s; }
+  .hcard:hover .hcard-arrow { color: var(--lime); transform: translate(2px,-2px); }
+
+  /* ========== SECTION COMMONS ========== */
+  .section { max-width: 1200px; margin: 0 auto; padding: 88px 2rem; }
+  .sec-label { display: inline-flex; align-items: center; gap: 8px; font-size: 0.72rem; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--emerald); background: rgba(26,128,64,0.1); padding: 4px 12px; border-radius: 99px; margin-bottom: 14px; }
+  .sec-title { font-family: 'Clash Display', sans-serif; font-size: clamp(1.9rem, 3.5vw, 2.8rem); font-weight: 700; color: var(--ink); letter-spacing: -0.5px; line-height: 1.15; margin-bottom: 10px; }
+  .sec-sub { color: var(--muted); font-size: 1rem; line-height: 1.7; max-width: 520px; margin-bottom: 52px; }
+  .divider-section { background: var(--paper); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+
+  /* ========== FEATURES ========== */
+  .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .feat-card {
+    background: var(--white); border: 1px solid var(--line); border-radius: 16px;
+    padding: 28px; cursor: pointer; transition: all 0.3s; position: relative; overflow: hidden; group: true;
+  }
+  .feat-card:hover { border-color: var(--emerald); transform: translateY(-5px); box-shadow: var(--shadow-lg); }
+  .feat-card .feat-icon { width: 46px; height: 46px; border-radius: 12px; background: var(--paper); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; margin-bottom: 18px; transition: all 0.3s; }
+  .feat-card:hover .feat-icon { background: rgba(26,128,64,0.12); transform: scale(1.1); }
+  .feat-card h3 { font-family: 'Clash Display', sans-serif; font-size: 1rem; font-weight: 600; margin-bottom: 8px; color: var(--ink); }
+  .feat-card p { font-size: 0.875rem; color: var(--muted); line-height: 1.65; }
+  .feat-badge { position: absolute; top: 16px; right: 16px; font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 99px; }
+  .badge-new { background: rgba(52,192,90,0.15); color: var(--emerald); }
+  .badge-live { background: rgba(229,62,62,0.12); color: var(--red); }
+  .feat-bottom { display: flex; align-items: center; justify-content: space-between; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .feat-action { font-size: 0.8rem; font-weight: 700; color: var(--emerald); display: flex; align-items: center; gap: 6px; }
+  .feat-users { font-size: 0.75rem; color: var(--muted); }
+
+  /* ========== IMPACT STRIP ========== */
+  .impact-strip { background: var(--forest); padding: 72px 2rem; }
+  .impact-inner { max-width: 1200px; margin: 0 auto; }
+  .impact-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: rgba(255,255,255,0.07); border-radius: 16px; overflow: hidden; margin-top: 48px; }
+  .impact-box { background: var(--forest-mid); padding: 36px 20px; text-align: center; cursor: pointer; transition: background 0.3s; position: relative; overflow: hidden; }
+  .impact-box::before { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: var(--lime); transform: scaleX(0); transition: transform 0.3s; }
+  .impact-box:hover { background: rgba(52,192,90,0.12); }
+  .impact-box:hover::before { transform: scaleX(1); }
+  .impact-ic { font-size: 1.3rem; color: rgba(255,255,255,0.3); margin-bottom: 12px; }
+  .impact-num { font-family: 'Clash Display', sans-serif; font-size: 2.4rem; font-weight: 700; color: var(--saffron); line-height: 1; }
+  .impact-lbl { font-size: 0.78rem; color: rgba(255,255,255,0.55); margin-top: 6px; }
+
+  /* ========== DASHBOARD ========== */
+  .dash-section { background: var(--white); padding: 88px 2rem; }
+  .dash-inner { max-width: 1200px; margin: 0 auto; }
+  .dash-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 28px; }
+  .dash-select {
+    background: var(--cream); border: 1px solid var(--line); border-radius: 9px;
+    padding: 9px 14px; font-size: 0.85rem; color: var(--ink); cursor: pointer;
+    font-family: 'Bricolage Grotesque', sans-serif; transition: all 0.2s; outline: none;
+    appearance: none; -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7280' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px;
+  }
+  .dash-select:focus, .dash-select:hover { border-color: var(--emerald); background-color: var(--white); }
+  .dash-btn { background: var(--forest); color: #fff; border: none; border-radius: 9px; padding: 9px 18px; font-size: 0.85rem; font-weight: 600; cursor: pointer; font-family: 'Bricolage Grotesque', sans-serif; transition: all 0.2s; }
+  .dash-btn:hover { background: var(--emerald); }
+  .kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; margin-bottom: 24px; }
+  .kpi { background: var(--cream); border: 1px solid var(--line); border-radius: 14px; padding: 20px; cursor: pointer; transition: all 0.25s; }
+  .kpi:hover { border-color: var(--emerald); transform: translateY(-2px); box-shadow: var(--shadow); background: var(--white); }
+  .kpi-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .kpi-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+  .kpi-icon { width: 32px; height: 32px; border-radius: 8px; background: rgba(26,128,64,0.1); display: flex; align-items: center; justify-content: center; font-size: 0.85rem; color: var(--emerald); }
+  .kpi-val { font-family: 'Clash Display', sans-serif; font-size: 1.7rem; font-weight: 700; color: var(--ink); line-height: 1; }
+  .kpi-delta { font-size: 0.75rem; color: #16a34a; font-weight: 600; margin-top: 4px; display: flex; align-items: center; gap: 4px; }
+  .kpi-delta.down { color: var(--red); }
+  .charts-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .chart-box { background: var(--cream); border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+  .chart-box-title { font-family: 'Clash Display', sans-serif; font-size: 0.9rem; font-weight: 600; color: var(--ink); margin-bottom: 18px; display: flex; align-items: center; justify-content: space-between; }
+  .chart-tag { font-size: 0.72rem; background: rgba(26,128,64,0.1); color: var(--emerald); padding: 3px 10px; border-radius: 99px; font-family: 'Bricolage Grotesque', sans-serif; font-weight: 700; cursor: pointer; }
+  .chart-tag:hover { background: rgba(26,128,64,0.2); }
+
+  /* ========== SCHEMES ========== */
+  .schemes-wrap { padding: 88px 2rem; max-width: 1200px; margin: 0 auto; }
+  .schemes-toolbar { display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap; align-items: center; }
+  .search-wrap { flex: 1; min-width: 260px; position: relative; }
+  .search-wrap i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 0.9rem; pointer-events: none; }
+  .scheme-search { width: 100%; background: var(--white); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px 10px 38px; font-size: 0.875rem; font-family: 'Bricolage Grotesque', sans-serif; outline: none; transition: all 0.2s; color: var(--ink); }
+  .scheme-search:focus { border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(26,128,64,0.1); }
+  .filter-pill { background: var(--white); border: 1px solid var(--line); border-radius: 99px; padding: 7px 18px; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: 'Bricolage Grotesque', sans-serif; color: var(--muted); }
+  .filter-pill:hover, .filter-pill.active { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .schemes-count { font-size: 0.82rem; color: var(--muted); margin-left: auto; }
+  .schemes-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 18px; }
+  .scheme-card { background: var(--white); border: 1.5px solid var(--line); border-radius: 16px; padding: 24px; cursor: pointer; transition: all 0.3s; display: flex; flex-direction: column; }
+  .scheme-card:hover { border-color: var(--emerald); transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+  .sc-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
+  .sc-icon { width: 44px; height: 44px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+  .sc-name { font-family: 'Clash Display', sans-serif; font-size: 0.95rem; font-weight: 600; color: var(--ink); line-height: 1.3; }
+  .sc-cat { font-size: 0.73rem; color: var(--muted); margin-top: 3px; font-weight: 500; }
+  .sc-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 99px; margin-top: 4px; }
+  .pill-open { background: #dcfce7; color: #15803d; }
+  .pill-closing { background: #fef9c3; color: #92400e; }
+  .pill-new { background: #dbeafe; color: #1d4ed8; }
+  .sc-benefit { background: var(--paper); border-radius: 9px; padding: 10px 14px; font-size: 0.82rem; font-weight: 600; color: var(--forest); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .sc-meta { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 16px; flex: 1; }
+  .sc-deadline { color: #dc2626; font-weight: 600; }
+  .sc-btns { display: flex; gap: 8px; }
+  .btn-apply { flex: 1; background: var(--forest); color: #fff; border: none; border-radius: 9px; padding: 9px 0; font-size: 0.82rem; font-weight: 700; cursor: pointer; font-family: 'Bricolage Grotesque', sans-serif; transition: all 0.2s; }
+  .btn-apply:hover { background: var(--emerald); transform: translateY(-1px); }
+  .btn-info { background: var(--cream); border: 1px solid var(--line); border-radius: 9px; padding: 9px 14px; font-size: 0.82rem; cursor: pointer; transition: all 0.2s; font-family: 'Bricolage Grotesque', sans-serif; color: var(--ink); }
+  .btn-info:hover { border-color: var(--emerald); background: var(--white); }
+  .btn-track { background: transparent; border: 1px solid var(--line); border-radius: 9px; padding: 9px 12px; font-size: 0.8rem; cursor: pointer; transition: all 0.2s; color: var(--muted); font-family: 'Bricolage Grotesque', sans-serif; }
+  .btn-track:hover { border-color: var(--saffron); color: var(--saffron); }
+
+  /* ========== ADVISORY ========== */
+  .advisory-wrap { background: var(--paper); padding: 88px 2rem; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .advisory-inner { max-width: 1200px; margin: 0 auto; }
+  .advisory-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 48px; }
+  .weather-card { border-radius: 18px; padding: 28px; background: linear-gradient(135deg, #0284c7 0%, #0c4a6e 100%); color: #fff; cursor: default; }
+  .wc-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 28px; }
+  .wc-location { font-size: 0.78rem; opacity: 0.7; margin-bottom: 6px; display: flex; align-items: center; gap: 5px; }
+  .wc-temp { font-family: 'Clash Display', sans-serif; font-size: 4rem; font-weight: 700; line-height: 1; }
+  .wc-cond { font-size: 0.85rem; opacity: 0.75; margin-top: 4px; }
+  .wc-icon { font-size: 3.5rem; opacity: 0.85; }
+  .wc-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+  .wc-stat { background: rgba(255,255,255,0.12); border-radius: 10px; padding: 12px; text-align: center; cursor: pointer; transition: background 0.2s; }
+  .wc-stat:hover { background: rgba(255,255,255,0.2); }
+  .wc-stat .v { font-weight: 700; font-size: 1rem; }
+  .wc-stat .l { font-size: 0.7rem; opacity: 0.7; margin-top: 2px; }
+  .wc-forecast { display: flex; gap: 8px; margin-top: 14px; }
+  .wc-day { flex: 1; background: rgba(255,255,255,0.08); border-radius: 10px; padding: 10px 6px; text-align: center; cursor: pointer; transition: background 0.2s; }
+  .wc-day:hover { background: rgba(255,255,255,0.18); }
+  .wc-day .day { font-size: 0.68rem; opacity: 0.7; margin-bottom: 4px; }
+  .wc-day .temp { font-size: 0.85rem; font-weight: 700; }
+  .alert-list { display: flex; flex-direction: column; gap: 10px; }
+  .alert-item { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; display: flex; gap: 12px; align-items: flex-start; cursor: pointer; transition: all 0.2s; }
+  .alert-item:hover { border-color: var(--saffron); transform: translateX(4px); box-shadow: var(--shadow); }
+  .alert-dot { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; flex-shrink: 0; }
+  .dot-warn { background: #fef9c3; }
+  .dot-info { background: #dbeafe; }
+  .dot-danger { background: #fee2e2; }
+  .alert-body h4 { font-size: 0.875rem; font-weight: 700; margin-bottom: 3px; color: var(--ink); }
+  .alert-body p { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+  .alert-body .al-time { font-size: 0.72rem; color: var(--muted); margin-top: 5px; font-family: 'JetBrains Mono', monospace; }
+  .crop-advisor { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-top: 16px; }
+  .crop-advisor h3 { font-family: 'Clash Display', sans-serif; font-size: 0.95rem; font-weight: 600; margin-bottom: 16px; }
+  .crop-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .crop-tab { background: var(--cream); border: 1px solid var(--line); border-radius: 99px; padding: 6px 14px; font-size: 0.8rem; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: 'Bricolage Grotesque', sans-serif; }
+  .crop-tab:hover, .crop-tab.active { background: var(--forest); border-color: var(--forest); color: #fff; }
+  .crop-advice-box { background: var(--paper); border-radius: 10px; padding: 14px; font-size: 0.85rem; line-height: 1.7; color: var(--ink-mid); min-height: 80px; }
+  .soil-rows { margin-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+  .soil-row { display: flex; align-items: center; gap: 10px; }
+  .soil-lbl { width: 72px; font-size: 0.78rem; font-weight: 700; color: var(--ink-mid); }
+  .soil-track { flex: 1; height: 7px; background: var(--line); border-radius: 99px; overflow: hidden; cursor: pointer; }
+  .soil-fill { height: 100%; border-radius: 99px; transition: width 1.2s cubic-bezier(0.34,1.56,0.64,1); }
+  .soil-val { width: 38px; text-align: right; font-size: 0.78rem; font-weight: 700; color: var(--ink); font-family: 'JetBrains Mono', monospace; }
+
+  /* ========== REGISTRATION ========== */
+  .reg-wrap { max-width: 1200px; margin: 0 auto; padding: 88px 2rem; }
+  .reg-grid { display: grid; grid-template-columns: 1fr 1.5fr; gap: 52px; align-items: start; }
+  .reg-left h2 { font-family: 'Clash Display', sans-serif; font-size: 2rem; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 14px; }
+  .reg-left p { color: var(--muted); font-size: 0.95rem; line-height: 1.7; margin-bottom: 32px; }
+  .reg-steps { display: flex; flex-direction: column; gap: 0; }
+  .reg-step { display: flex; gap: 16px; padding-bottom: 24px; position: relative; }
+  .reg-step:not(:last-child)::before { content: ''; position: absolute; left: 15px; top: 36px; bottom: 0; width: 2px; background: var(--line); }
+  .step-circle { width: 32px; height: 32px; border-radius: 50%; background: var(--forest); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 800; flex-shrink: 0; position: relative; z-index: 1; }
+  .step-done .step-circle { background: var(--lime); color: var(--forest); }
+  .step-info h4 { font-size: 0.875rem; font-weight: 700; margin-bottom: 3px; }
+  .step-info p { font-size: 0.8rem; color: var(--muted); line-height: 1.5; }
+  .reg-form { background: var(--white); border: 1px solid var(--line); border-radius: 20px; padding: 36px; box-shadow: var(--shadow); }
+  .form-title { font-family: 'Clash Display', sans-serif; font-size: 1.2rem; font-weight: 700; margin-bottom: 24px; display: flex; align-items: center; gap: 10px; }
+  .form-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; }
+  .field label { font-size: 0.78rem; font-weight: 700; color: var(--ink-mid); text-transform: uppercase; letter-spacing: 0.5px; }
+  .field input, .field select, .field textarea { background: var(--cream); border: 1.5px solid var(--line); border-radius: 9px; padding: 10px 14px; font-size: 0.875rem; font-family: 'Bricolage Grotesque', sans-serif; color: var(--ink); outline: none; transition: all 0.2s; width: 100%; }
+  .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--emerald); background: var(--white); box-shadow: 0 0 0 3px rgba(26,128,64,0.1); }
+  .field input:hover, .field select:hover { border-color: #b0b0a0; }
+  .field .hint { font-size: 0.73rem; color: var(--muted); }
+  .field .err { font-size: 0.73rem; color: var(--red); display: none; }
+  .field.invalid input { border-color: var(--red); }
+  .field.invalid .err { display: block; }
+  .submit-btn { width: 100%; background: var(--forest); color: #fff; border: none; border-radius: 11px; padding: 14px; font-size: 0.92rem; font-weight: 800; cursor: pointer; font-family: 'Bricolage Grotesque', sans-serif; transition: all 0.25s; display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 6px; }
+  .submit-btn:hover { background: var(--emerald); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(26,128,64,0.35); }
+  .submit-btn:active { transform: translateY(0); }
+
+  /* ========== STATUS TRACKER ========== */
+  .tracker-wrap { background: var(--forest); padding: 72px 2rem; }
+  .tracker-inner { max-width: 1200px; margin: 0 auto; }
+  .tracker-controls { display: flex; gap: 12px; margin-top: 32px; margin-bottom: 40px; flex-wrap: wrap; }
+  .tracker-input { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.15); border-radius: 9px; padding: 10px 16px; color: #fff; font-size: 0.875rem; font-family: 'Bricolage Grotesque', sans-serif; outline: none; transition: all 0.2s; }
+  .tracker-input::placeholder { color: rgba(255,255,255,0.4); }
+  .tracker-input:focus { border-color: var(--lime); background: rgba(255,255,255,0.14); }
+  .tracker-search-btn { background: var(--saffron); color: var(--forest); border: none; border-radius: 9px; padding: 10px 22px; font-weight: 700; cursor: pointer; font-family: 'Bricolage Grotesque', sans-serif; transition: all 0.2s; }
+  .tracker-search-btn:hover { background: var(--gold); }
+  .tracker-steps { display: flex; align-items: flex-start; gap: 0; }
+  .t-step { flex: 1; text-align: center; position: relative; cursor: pointer; }
+  .t-step:not(:last-child)::after { content: ''; position: absolute; top: 23px; left: 60%; right: 0; height: 2px; z-index: 0; transition: background 0.5s; }
+  .t-step.done:not(:last-child)::after { background: var(--saffron); }
+  .t-step.pending:not(:last-child)::after, .t-step.active:not(:last-child)::after { background: rgba(255,255,255,0.12); }
+  .t-circle { width: 46px; height: 46px; border-radius: 50%; margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; position: relative; z-index: 1; transition: all 0.3s; }
+  .t-step.done .t-circle { background: var(--saffron); color: var(--forest); }
+  .t-step.active .t-circle { background: var(--lime); color: var(--forest); box-shadow: 0 0 0 6px rgba(52,192,90,0.2); animation: ringpulse 2s infinite; }
+  .t-step.pending .t-circle { background: rgba(255,255,255,0.08); color: rgba(255,255,255,0.3); }
+  @keyframes ringpulse { 0%,100% { box-shadow: 0 0 0 4px rgba(52,192,90,0.3); } 50% { box-shadow: 0 0 0 10px rgba(52,192,90,0.05); } }
+  .t-step:hover .t-circle { transform: scale(1.1); }
+  .t-label { font-size: 0.75rem; color: rgba(255,255,255,0.6); }
+  .t-step.done .t-label { color: rgba(255,255,255,0.85); }
+  .t-step.active .t-label { color: var(--lime); font-weight: 600; }
+  .tracker-detail { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 24px; margin-top: 32px; display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; }
+  .td-item h5 { font-size: 0.73rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin-bottom: 5px; }
+  .td-item p { font-size: 0.9rem; color: rgba(255,255,255,0.9); font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+
+  /* ========== MANDI PRICES ========== */
+  .mandi-section { padding: 88px 2rem; max-width: 1200px; margin: 0 auto; }
+  .mandi-table-wrap { background: var(--white); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; margin-top: 32px; }
+  .mandi-table { width: 100%; border-collapse: collapse; }
+  .mandi-table th { background: var(--paper); border-bottom: 1px solid var(--line); padding: 12px 18px; font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); text-align: left; }
+  .mandi-table th:last-child { text-align: center; }
+  .mandi-table td { padding: 14px 18px; font-size: 0.875rem; border-bottom: 1px solid var(--line); transition: background 0.15s; }
+  .mandi-table tr:last-child td { border-bottom: none; }
+  .mandi-table tr:hover td { background: var(--cream); cursor: pointer; }
+  .crop-tag { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+  .crop-dot { width: 8px; height: 8px; border-radius: 50%; }
+  .price-up { color: #16a34a; font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .price-down { color: var(--red); font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .price-same { color: var(--muted); font-weight: 700; font-family: 'JetBrains Mono', monospace; }
+  .msp-val { font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+  .trend-cell { text-align: center; }
+  .trend-up { color: #16a34a; } .trend-down { color: var(--red); }
+
+  /* ========== CHATBOT ========== */
+  #chatbot-fab { position: fixed; bottom: 28px; right: 28px; width: 58px; height: 58px; background: var(--forest); border-radius: 50%; border: none; color: #fff; font-size: 1.4rem; cursor: pointer; box-shadow: var(--shadow-xl); z-index: 900; transition: all 0.3s; display: flex; align-items: center; justify-content: center; }
+  #chatbot-fab:hover { background: var(--emerald); transform: scale(1.08); }
+  #chatbot-fab .fab-badge { position: absolute; top: 0; right: 0; width: 18px; height: 18px; background: var(--saffron); border-radius: 50%; font-size: 0.65rem; font-weight: 800; color: var(--forest); display: flex; align-items: center; justify-content: center; }
+  #chat-win { position: fixed; bottom: 96px; right: 28px; width: 350px; height: 500px; background: var(--white); border-radius: 20px; box-shadow: var(--shadow-xl); z-index: 900; display: none; flex-direction: column; overflow: hidden; border: 1px solid var(--line); }
+  #chat-win.open { display: flex; animation: popUp 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+  @keyframes popUp { from { opacity: 0; transform: scale(0.85) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .chat-head { background: var(--forest); padding: 16px 18px; display: flex; align-items: center; gap: 12px; }
+  .chat-av { width: 38px; height: 38px; background: var(--lime); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+  .chat-name { font-weight: 700; color: #fff; font-size: 0.9rem; }
+  .chat-online { font-size: 0.7rem; color: var(--lime); display: flex; align-items: center; gap: 4px; }
+  .chat-online::before { content: ''; width: 5px; height: 5px; background: var(--lime); border-radius: 50%; }
+  .chat-x { margin-left: auto; background: none; border: none; color: rgba(255,255,255,0.6); cursor: pointer; font-size: 1rem; padding: 4px; transition: color 0.2s; }
+  .chat-x:hover { color: #fff; }
+  .chat-msgs { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; scroll-behavior: smooth; }
+  .chat-msgs::-webkit-scrollbar { width: 4px; }
+  .chat-msgs::-webkit-scrollbar-thumb { background: var(--line); border-radius: 99px; }
+  .bubble { max-width: 82%; padding: 9px 13px; border-radius: 14px; font-size: 0.82rem; line-height: 1.55; }
+  .bubble.bot { background: var(--cream); color: var(--ink); border-bottom-left-radius: 4px; align-self: flex-start; }
+  .bubble.user { background: var(--forest); color: #fff; border-bottom-right-radius: 4px; align-self: flex-end; }
+  .typing { display: flex; gap: 4px; align-items: center; padding: 10px 13px; }
+  .typing span { width: 7px; height: 7px; background: var(--muted); border-radius: 50%; animation: typedot 1.2s ease infinite; }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typedot { 0%,100% { transform: translateY(0); opacity: 0.4; } 50% { transform: translateY(-5px); opacity: 1; } }
+  .quick-btns { padding: 8px 14px; display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid var(--line); }
+  .q-btn { background: var(--paper); border: 1px solid var(--line); border-radius: 99px; padding: 4px 11px; font-size: 0.73rem; cursor: pointer; font-family: 'Bricolage Grotesque', sans-serif; transition: all 0.2s; font-weight: 600; }
+  .q-btn:hover { background: var(--forest); color: #fff; border-color: var(--forest); }
+  .chat-bar { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); }
+  .chat-inp { flex: 1; border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px; font-size: 0.82rem; font-family: 'Bricolage Grotesque', sans-serif; outline: none; transition: all 0.2s; background: var(--cream); }
+  .chat-inp:focus { border-color: var(--emerald); background: var(--white); }
+  .chat-send { width: 36px; height: 36px; background: var(--forest); border: none; border-radius: 9px; color: #fff; cursor: pointer; transition: all 0.2s; font-size: 0.9rem; }
+  .chat-send:hover { background: var(--emerald); }
+
+  /* ========== MODALS ========== */
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.55); z-index: 5000; display: none; align-items: center; justify-content: center; padding: 20px; backdrop-filter: blur(6px); }
+  .overlay.open { display: flex; animation: fadeInBg 0.25s ease; }
+  @keyframes fadeInBg { from { opacity: 0 } to { opacity: 1 } }
+  .modal { background: var(--white); border-radius: 22px; padding: 40px; max-width: 480px; width: 100%; position: relative; max-height: 90vh; overflow-y: auto; animation: modalIn 0.35s cubic-bezier(0.34,1.56,0.64,1); }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.88) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  .modal-x { position: absolute; top: 16px; right: 16px; background: var(--cream); border: none; width: 32px; height: 32px; border-radius: 9px; cursor: pointer; font-size: 0.95rem; transition: all 0.2s; display: flex; align-items: center; justify-content: center; color: var(--muted); }
+  .modal-x:hover { background: var(--line); color: var(--ink); }
+  .modal h2 { font-family: 'Clash Display', sans-serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; letter-spacing: -0.3px; }
+  .modal p { color: var(--muted); font-size: 0.875rem; margin-bottom: 24px; line-height: 1.6; }
+  .otp-box { background: var(--paper); border: 2px dashed var(--emerald); border-radius: 14px; padding: 20px; text-align: center; margin-bottom: 20px; }
+  .otp-code { font-family: 'JetBrains Mono', monospace; font-size: 2.4rem; font-weight: 700; color: var(--forest); letter-spacing: 10px; }
+  .otp-hint { font-size: 0.73rem; color: var(--muted); margin-top: 6px; }
+  .modal-tabs { display: flex; gap: 4px; background: var(--cream); border-radius: 10px; padding: 4px; margin-bottom: 24px; }
+  .m-tab { flex: 1; padding: 8px; border: none; background: none; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; font-family: 'Bricolage Grotesque', sans-serif; color: var(--muted); transition: all 0.2s; }
+  .m-tab.active { background: var(--white); color: var(--ink); box-shadow: var(--shadow); }
+  .success-screen { text-align: center; padding: 20px 0; }
+  .success-icon { width: 72px; height: 72px; background: #dcfce7; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 2rem; animation: bounceIn 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+  @keyframes bounceIn { from { transform: scale(0) } to { transform: scale(1) } }
+  .success-screen h3 { font-family: 'Clash Display', sans-serif; font-size: 1.4rem; font-weight: 700; margin-bottom: 8px; }
+  .success-screen p { color: var(--muted); font-size: 0.875rem; line-height: 1.6; }
+  .ref-code { background: var(--paper); border: 1px solid var(--line); border-radius: 9px; padding: 10px 16px; font-family: 'JetBrains Mono', monospace; font-size: 1rem; font-weight: 700; text-align: center; margin: 16px 0; color: var(--forest); letter-spacing: 2px; cursor: pointer; }
+  .ref-code:hover { background: var(--lime); color: var(--forest); }
+
+  /* ========== FOOTER ========== */
+  footer { background: var(--ink); color: rgba(255,255,255,0.65); padding: 70px 2rem 28px; }
+  .footer-inner { max-width: 1200px; margin: 0 auto; }
+  .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 52px; }
+  .ft-logo { font-family: 'Clash Display', sans-serif; font-size: 1.6rem; font-weight: 700; color: #fff; margin-bottom: 14px; cursor: pointer; }
+  .ft-logo b { color: var(--saffron); }
+  .ft-desc { font-size: 0.85rem; line-height: 1.75; margin-bottom: 24px; }
+  .ft-social { display: flex; gap: 8px; }
+  .soc { width: 36px; height: 36px; background: rgba(255,255,255,0.07); border-radius: 9px; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; font-size: 0.9rem; color: rgba(255,255,255,0.5); border: 1px solid rgba(255,255,255,0.07); }
+  .soc:hover { background: var(--emerald); color: #fff; border-color: var(--emerald); transform: translateY(-2px); }
+  .ft-col h4 { font-family: 'Clash Display', sans-serif; font-size: 0.82rem; font-weight: 700; color: #fff; margin-bottom: 18px; letter-spacing: 1px; text-transform: uppercase; }
+  .ft-links { display: flex; flex-direction: column; gap: 9px; }
+  .ft-links a { font-size: 0.82rem; color: rgba(255,255,255,0.55); cursor: pointer; transition: color 0.2s; text-decoration: none; }
+  .ft-links a:hover { color: var(--saffron); }
+  .footer-bottom { border-top: 1px solid rgba(255,255,255,0.07); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 0.78rem; }
+  .helpline-btn { display: inline-flex; align-items: center; gap: 8px; background: var(--emerald); color: #fff; padding: 9px 18px; border-radius: 9px; font-size: 0.82rem; font-weight: 700; cursor: pointer; transition: all 0.2s; border: none; font-family: 'Bricolage Grotesque', sans-serif; }
+  .helpline-btn:hover { background: var(--lime); color: var(--forest); transform: translateY(-1px); }
+
+  /* ========== WA FAB ========== */
+  #wa { position: fixed; bottom: 28px; left: 28px; width: 50px; height: 50px; background: #25D366; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: #fff; cursor: pointer; box-shadow: 0 4px 20px rgba(37,211,102,0.4); z-index: 899; transition: all 0.3s; text-decoration: none; }
+  #wa:hover { transform: scale(1.12); box-shadow: 0 8px 30px rgba(37,211,102,0.5); }
+
+  /* ========== RESPONSIVE ========== */
+  @media (max-width: 1024px) {
+    .features-grid { grid-template-columns: repeat(2,1fr); }
+    .schemes-grid { grid-template-columns: repeat(2,1fr); }
+    .charts-row { grid-template-columns: 1fr; }
+    .advisory-grid { grid-template-columns: 1fr; }
+    .reg-grid { grid-template-columns: 1fr; }
+    .impact-grid { grid-template-columns: repeat(3,1fr); }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 32px; }
+  }
+  @media (max-width: 768px) {
+    .nav-center, .nav-right { display: none; }
+    .hamburger { display: block; }
+    .hero-inner { grid-template-columns: 1fr; padding: 3rem 1.5rem; }
+    .hero-cards { grid-template-columns: 1fr 1fr; }
+    .features-grid { grid-template-columns: 1fr; }
+    .schemes-grid { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: 1fr 1fr; }
+    .impact-grid { grid-template-columns: repeat(2,1fr); }
+    .tracker-steps { flex-direction: column; align-items: flex-start; gap: 16px; }
+    .t-step:not(:last-child)::after { display: none; }
+    .tracker-detail { grid-template-columns: 1fr 1fr; }
+    .footer-top { grid-template-columns: 1fr; gap: 28px; }
+    .wc-row { grid-template-columns: repeat(2,1fr); }
+    .form-grid2 { grid-template-columns: 1fr; }
+    #chat-win { width: calc(100vw - 40px); right: 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-emblem">🌾</div>
+  <div class="splash-name">Krishi<b>Gov</b></div>
+  <div class="splash-tagline">Smart Agriculture E-Governance Portal</div>
+  <div class="splash-track"><div class="splash-fill"></div></div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="gotoSection('hero')">
+    <div class="logo-mark">🌾</div>
+    Krishi<span>Gov</span>
+  </div>
+  <div class="nav-center">
+    <button class="nav-link active" onclick="gotoSection('hero')">Home</button>
+    <button class="nav-link" onclick="gotoSection('dashboard')">Dashboard</button>
+    <button class="nav-link" onclick="gotoSection('schemes-sec')">Schemes</button>
+    <button class="nav-link" onclick="gotoSection('advisory-sec')">Advisory</button>
+    <button class="nav-link" onclick="gotoSection('mandi-sec')">Mandi Prices</button>
+    <button class="nav-link" onclick="gotoSection('reg-sec')">Register</button>
+  </div>
+  <div class="nav-right">
+    <button class="lang-btn" id="langToggle" onclick="toggleLang()">हिंदी</button>
+    <button class="nav-login" onclick="openModal('loginModal')">Login</button>
+    <button class="nav-register" onclick="gotoSection('reg-sec')">Register Free →</button>
+  </div>
+  <button class="hamburger" onclick="toggleMob()"><i class="fas fa-bars"></i></button>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mob-nav" id="mobNav">
+  <a onclick="gotoSection('hero');toggleMob()">🏠 Home</a>
+  <a onclick="gotoSection('dashboard');toggleMob()">📊 Dashboard</a>
+  <a onclick="gotoSection('schemes-sec');toggleMob()">📋 Schemes</a>
+  <a onclick="gotoSection('advisory-sec');toggleMob()">🌾 Advisory</a>
+  <a onclick="gotoSection('mandi-sec');toggleMob()">💹 Mandi Prices</a>
+  <a onclick="gotoSection('reg-sec');toggleMob()">✍️ Register</a>
+  <a onclick="openModal('loginModal');toggleMob()">🔐 Login</a>
+</div>
+
+<!-- HERO -->
+<section id="hero" class="hero">
+  <div class="hero-noise"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="ticker-bar">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+  <div class="hero-body">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-eyebrow"><span></span> Live Portal — India's Smartest Agri Platform</div>
+        <h1>Empowering <em>Farmers</em> Through Smart Governance</h1>
+        <p class="hero-desc" id="heroDesc">A unified digital platform connecting 1.4 crore farmers to government schemes, real-time advisories, and market intelligence — secure, accessible, impactful.</p>
+        <div class="hero-ctas">
+          <button class="cta-primary" onclick="gotoSection('reg-sec')"><i class="fas fa-user-plus"></i> Register as Farmer</button>
+          <button class="cta-secondary" onclick="gotoSection('dashboard')"><i class="fas fa-chart-line"></i> View Dashboard</button>
+        </div>
+        <div class="hero-trust">
+          <div class="trust-avatars">
+            <div class="trust-av">RK</div><div class="trust-av">SM</div><div class="trust-av">PA</div><div class="trust-av">VJ</div>
+          </div>
+          <div class="trust-text"><b>1.42 Crore+</b> farmers already registered</div>
+        </div>
+      </div>
+      <div class="hero-cards">
+        <div class="hcard" onclick="gotoSection('dashboard')">
+          <div class="hcard-icon">👨‍🌾</div>
+          <div class="hcard-num" id="hc1">—</div>
+          <div class="hcard-label">Farmers Registered</div>
+          <i class="fas fa-arrow-up-right hcard-arrow"></i>
+        </div>
+        <div class="hcard" onclick="gotoSection('schemes-sec')">
+          <div class="hcard-icon">📋</div>
+          <div class="hcard-num" id="hc2">—</div>
+          <div class="hcard-label">Active Schemes</div>
+          <i class="fas fa-arrow-up-right hcard-arrow"></i>
+        </div>
+        <div class="hcard" onclick="gotoSection('dashboard')">
+          <div class="hcard-icon">💰</div>
+          <div class="hcard-num" id="hc3">—</div>
+          <div class="hcard-label">Funds Disbursed</div>
+          <i class="fas fa-arrow-up-right hcard-arrow"></i>
+        </div>
+        <div class="hcard" onclick="gotoSection('mandi-sec')">
+          <div class="hcard-icon">📈</div>
+          <div class="hcard-num" id="hc4">—</div>
+          <div class="hcard-label">States Covered</div>
+          <i class="fas fa-arrow-up-right hcard-arrow"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<div class="section">
+  <div class="sec-label"><i class="fas fa-star"></i> Core Modules</div>
+  <div class="sec-title" id="featTitle">Everything a Farmer Needs</div>
+  <div class="sec-sub" id="featSub">One portal. All services. From subsidies to soil health — available 24/7 in your language.</div>
+  <div class="features-grid">
+    <div class="feat-card" onclick="gotoSection('schemes-sec')">
+      <span class="feat-badge badge-live">● Live</span>
+      <div class="feat-icon">💸</div>
+      <h3>Government Schemes</h3>
+      <p>Browse and apply for PM-KISAN, Fasal Bima, KCC, and 52+ active central & state schemes.</p>
+      <div class="feat-bottom">
+        <div class="feat-action">Apply Now <i class="fas fa-arrow-right"></i></div>
+        <div class="feat-users">52 active</div>
+      </div>
+    </div>
+    <div class="feat-card" onclick="gotoSection('advisory-sec')">
+      <span class="feat-badge badge-new">Real-time</span>
+      <div class="feat-icon">🌦️</div>
+      <h3>Weather & Advisory</h3>
+      <p>Live weather alerts, pest advisories, sowing calendars, and AI crop recommendations.</p>
+      <div class="feat-bottom">
+        <div class="feat-action">View Advisory <i class="fas fa-arrow-right"></i></div>
+        <div class="feat-users">28 states</div>
+      </div>
+    </div>
+    <div class="feat-card" onclick="gotoSection('dashboard')">
+      <span class="feat-badge badge-live">● Live</span>
+      <div class="feat-icon">📊</div>
+      <h3>Analytics Dashboard</h3>
+      <p>Real-time data on crop production, market prices, scheme enrollment across all states.</p>
+      <div class="feat-bottom">
+        <div class="feat-action">Open Dashboard <i class="fas fa-arrow-right"></i></div>
+        <div class="feat-users">Updated hourly</div>
+      </div>
+    </div>
+    <div class="feat-card" onclick="gotoSection('reg-sec')">
+      <span class="feat-badge badge-new">Free</span>
+      <div class="feat-icon">🪪</div>
+      <h3>Farmer Registration</h3>
+      <p>Aadhar-verified registration for access to all portal features and direct benefit transfers.</p>
+      <div class="feat-bottom">
+        <div class="feat-action">Register Free <i class="fas fa-arrow-right"></i></div>
+        <div class="feat-users">2 min process</div>
+      </div>
+    </div>
+    <div class="feat-card" onclick="showToast('🌱 Soil Health module loading...','info')">
+      <span class="feat-badge badge-new">New</span>
+      <div class="feat-icon">🧪</div>
+      <h3>Soil Health Card</h3>
+      <p>Digital soil health reports with NPK analysis, pH levels, and fertilizer recommendations.</p>
+      <div class="feat-bottom">
+        <div class="feat-action">Check Soil <i class="fas fa-arrow-right"></i></div>
+        <div class="feat-users">Free testing</div>
+      </div>
+    </div>
+    <div class="feat-card" onclick="gotoSection('mandi-sec')">
+      <span class="feat-badge badge-live">● Live</span>
+      <div class="feat-icon">🏪</div>
+      <h3>Mandi Prices</h3>
+      <p>Live market prices from 3,000+ mandis. Compare rates and maximize your crop value.</p>
+      <div class="feat-bottom">
+        <div class="feat-action">View Prices <i class="fas fa-arrow-right"></i></div>
+        <div class="feat-users">3,000+ mandis</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- IMPACT STRIP -->
+<div class="impact-strip">
+  <div class="impact-inner">
+    <div class="sec-label" style="background:rgba(52,192,90,0.15);color:var(--lime)"><i class="fas fa-chart-bar"></i> Impact Numbers</div>
+    <div class="sec-title" style="color:#fff">Real Impact, Real Numbers</div>
+    <div class="impact-grid">
+      <div class="impact-box" onclick="gotoSection('dashboard')">
+        <div class="impact-ic"><i class="fas fa-users"></i></div>
+        <div class="impact-num" data-target="14200000" data-fmt="crore">0</div>
+        <div class="impact-lbl">Farmers Registered</div>
+      </div>
+      <div class="impact-box" onclick="gotoSection('dashboard')">
+        <div class="impact-ic"><i class="fas fa-rupee-sign"></i></div>
+        <div class="impact-num" data-target="48000" data-fmt="k-cr">0</div>
+        <div class="impact-lbl">Crores Disbursed</div>
+      </div>
+      <div class="impact-box" onclick="gotoSection('mandi-sec')">
+        <div class="impact-ic"><i class="fas fa-map-marker-alt"></i></div>
+        <div class="impact-num" data-target="28" data-fmt="plain">0</div>
+        <div class="impact-lbl">States Covered</div>
+      </div>
+      <div class="impact-box" onclick="gotoSection('schemes-sec')">
+        <div class="impact-ic"><i class="fas fa-file-alt"></i></div>
+        <div class="impact-num" data-target="52" data-fmt="plain">0</div>
+        <div class="impact-lbl">Active Schemes</div>
+      </div>
+      <div class="impact-box" onclick="showToast('🌐 Viewing village coverage map...','info')">
+        <div class="impact-ic"><i class="fas fa-tractor"></i></div>
+        <div class="impact-num" data-target="6800" data-fmt="plain">0</div>
+        <div class="impact-lbl">Villages Connected</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash-section" id="dashboard">
+  <div class="dash-inner">
+    <div class="sec-label"><i class="fas fa-chart-line"></i> Live Analytics</div>
+    <div class="sec-title">Real-Time Dashboard</div>
+    <div class="sec-sub">Monitor crop production, scheme enrollment, and farmer activity across India.</div>
+    <div class="dash-controls">
+      <select class="dash-select" onchange="updateCharts(this.value)" id="stateFilter">
+        <option value="all">All States</option>
+        <option value="up">Uttar Pradesh</option>
+        <option value="mh">Maharashtra</option>
+        <option value="mp">Madhya Pradesh</option>
+        <option value="rj">Rajasthan</option>
+        <option value="cg">Chhattisgarh</option>
+        <option value="pb">Punjab</option>
+        <option value="hr">Haryana</option>
+        <option value="bi">Bihar</option>
+      </select>
+      <select class="dash-select" onchange="updateCharts()">
+        <option>All Crops</option>
+        <option>Wheat</option><option>Rice</option><option>Cotton</option>
+        <option>Sugarcane</option><option>Maize</option><option>Soybean</option>
+      </select>
+      <select class="dash-select" onchange="updateCharts()">
+        <option>FY 2024-25</option><option>FY 2023-24</option><option>FY 2022-23</option>
+      </select>
+      <button class="dash-btn" onclick="refreshDash()"><i class="fas fa-sync-alt"></i> Refresh</button>
+      <button class="dash-btn" style="background:var(--saffron);color:var(--forest)" onclick="exportDash()"><i class="fas fa-download"></i> Export</button>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi" onclick="showToast('👨‍🌾 Total 1.42 Crore farmers registered across 28 states','info')">
+        <div class="kpi-top"><div class="kpi-label">Farmers Online</div><div class="kpi-icon"><i class="fas fa-users"></i></div></div>
+        <div class="kpi-val">1.42 Cr</div>
+        <div class="kpi-delta">▲ 12.4% this month</div>
+      </div>
+      <div class="kpi" onclick="showToast('💰 ₹48,000 Crore disbursed as direct benefit transfer','info')">
+        <div class="kpi-top"><div class="kpi-label">Funds Disbursed</div><div class="kpi-icon"><i class="fas fa-rupee-sign"></i></div></div>
+        <div class="kpi-val">₹48K Cr</div>
+        <div class="kpi-delta">▲ 8.2% YoY</div>
+      </div>
+      <div class="kpi" onclick="gotoSection('schemes-sec')">
+        <div class="kpi-top"><div class="kpi-label">Active Schemes</div><div class="kpi-icon"><i class="fas fa-file-alt"></i></div></div>
+        <div class="kpi-val">52</div>
+        <div class="kpi-delta">▲ 4 new this year</div>
+      </div>
+      <div class="kpi" onclick="showToast('✅ Portal uptime maintained at 98.6% — System healthy','success')">
+        <div class="kpi-top"><div class="kpi-label">Portal Uptime</div><div class="kpi-icon"><i class="fas fa-server"></i></div></div>
+        <div class="kpi-val">98.6%</div>
+        <div class="kpi-delta">▲ System Healthy</div>
+      </div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-box">
+        <div class="chart-box-title">
+          Monthly Crop Production (Lakh MT)
+          <span class="chart-tag" onclick="updateCharts()">Update ↻</span>
+        </div>
+        <canvas id="prodChart" height="220"></canvas>
+      </div>
+      <div class="chart-box">
+        <div class="chart-box-title">
+          Scheme Distribution
+          <span class="chart-tag" onclick="showToast('📊 Detailed scheme report opening...','info')">Full Report</span>
+        </div>
+        <canvas id="schemeChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="chart-box" style="margin-top:16px">
+      <div class="chart-box-title">
+        Farmer Registrations — Last 12 Months
+        <span class="chart-tag" onclick="exportDash()">Export CSV</span>
+      </div>
+      <canvas id="regChart" height="100"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- SCHEMES -->
+<div id="schemes-sec">
+  <div class="schemes-wrap">
+    <div class="sec-label"><i class="fas fa-hand-holding-usd"></i> Government Schemes</div>
+    <div class="sec-title">Apply for Schemes</div>
+    <div class="sec-sub">Browse all 52 active central & state government schemes. Apply in under 2 minutes.</div>
+    <div class="schemes-toolbar">
+      <div class="search-wrap">
+        <i class="fas fa-search"></i>
+        <input class="scheme-search" placeholder="Search schemes by name, benefit, category..." oninput="filterSchemes(this.value)" id="schemeSearch">
+      </div>
+      <button class="filter-pill active" onclick="filterCat('all',this)">All</button>
+      <button class="filter-pill" onclick="filterCat('subsidy',this)">Subsidy</button>
+      <button class="filter-pill" onclick="filterCat('insurance',this)">Insurance</button>
+      <button class="filter-pill" onclick="filterCat('credit',this)">Credit</button>
+      <button class="filter-pill" onclick="filterCat('irrigation',this)">Irrigation</button>
+      <div class="schemes-count" id="schemesCount">Showing 6 schemes</div>
+    </div>
+    <div class="schemes-grid" id="schemesGrid"></div>
+  </div>
+</div>
+
+<!-- ADVISORY -->
+<div id="advisory-sec" class="advisory-wrap">
+  <div class="advisory-inner">
+    <div class="sec-label"><i class="fas fa-leaf"></i> Smart Advisory</div>
+    <div class="sec-title">Crop & Weather Advisory</div>
+    <div class="sec-sub">Real-time weather, pest alerts, soil health monitoring, and AI crop recommendations.</div>
+    <div class="advisory-grid">
+      <div>
+        <div class="weather-card">
+          <div class="wc-top">
+            <div>
+              <div class="wc-location"><i class="fas fa-map-marker-alt"></i> Raipur, Chhattisgarh</div>
+              <div class="wc-temp">28°C</div>
+              <div class="wc-cond">⛅ Partly Cloudy — Good for sowing</div>
+            </div>
+            <div class="wc-icon"><i class="fas fa-cloud-sun"></i></div>
+          </div>
+          <div class="wc-row">
+            <div class="wc-stat" onclick="showToast('💧 Humidity: 72% — Moderate. Monitor for fungal diseases.','info')"><div class="v">72%</div><div class="l">Humidity</div></div>
+            <div class="wc-stat" onclick="showToast('💨 Wind speed 14 km/h — Avoid spraying today.','info')"><div class="v">14 km/h</div><div class="l">Wind</div></div>
+            <div class="wc-stat" onclick="showToast('🌧 12mm rainfall expected. Plan irrigation accordingly.','info')"><div class="v">12mm</div><div class="l">Rainfall</div></div>
+            <div class="wc-stat" onclick="showToast('👁 Visibility 8km — Good field conditions.','info')"><div class="v">8 km</div><div class="l">Visibility</div></div>
+          </div>
+          <div class="wc-forecast" style="margin-top:16px">
+            <div class="wc-day" onclick="showToast('🌤 Thu: 29°C, Light winds, good spray window','info')"><div class="day">Thu</div><div>🌤</div><div class="temp">29°C</div></div>
+            <div class="wc-day" onclick="showToast('🌧 Fri: 24°C, Rain expected — postpone harvesting','info')"><div class="day">Fri</div><div>🌧</div><div class="temp">24°C</div></div>
+            <div class="wc-day" onclick="showToast('☀️ Sat: 31°C, Sunny — ideal for drying grain','info')"><div class="day">Sat</div><div>☀️</div><div class="temp">31°C</div></div>
+            <div class="wc-day" onclick="showToast('⛅ Sun: 27°C, Partly cloudy','info')"><div class="day">Sun</div><div>⛅</div><div class="temp">27°C</div></div>
+            <div class="wc-day" onclick="showToast('🌤 Mon: 30°C, Good field conditions','info')"><div class="day">Mon</div><div>🌤</div><div class="temp">30°C</div></div>
+          </div>
+        </div>
+        <div class="alert-list" style="margin-top:14px">
+          <div class="alert-item" onclick="showToast('🌿 Full wheat rust advisory sent to your mobile','success')">
+            <div class="alert-dot dot-warn">⚠️</div>
+            <div class="alert-body">
+              <h4>Wheat Rust Alert — High Risk</h4>
+              <p>High humidity conditions. Fungicide spray recommended within 48 hrs for wheat crops.</p>
+              <div class="al-time">Today, 08:42 AM • IMD + ICAR Advisory</div>
+            </div>
+          </div>
+          <div class="alert-item" onclick="showToast('💧 Irrigation schedule optimized for your land size','success')">
+            <div class="alert-dot dot-info">💧</div>
+            <div class="alert-body">
+              <h4>Irrigation Advisory</h4>
+              <p>Soil moisture below optimal for rice paddies. Schedule irrigation in 2 days.</p>
+              <div class="al-time">Today, 06:15 AM • CWWG Advisory</div>
+            </div>
+          </div>
+          <div class="alert-item" onclick="showToast('🪲 Pest management guide downloaded to your profile','success')">
+            <div class="alert-dot dot-danger">🦟</div>
+            <div class="alert-body">
+              <h4>Pink Bollworm Alert — Cotton</h4>
+              <p>Moderate infestation risk in your district. Deploy pheromone traps immediately.</p>
+              <div class="al-time">Yesterday, 4:30 PM • NCIPM Alert</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="crop-advisor">
+          <h3>🌾 AI Crop Advisor</h3>
+          <div class="crop-tabs">
+            <button class="crop-tab active" onclick="selectCrop('Wheat',this)">🌾 Wheat</button>
+            <button class="crop-tab" onclick="selectCrop('Rice',this)">🍚 Rice</button>
+            <button class="crop-tab" onclick="selectCrop('Cotton',this)">🪴 Cotton</button>
+            <button class="crop-tab" onclick="selectCrop('Maize',this)">🌽 Maize</button>
+            <button class="crop-tab" onclick="selectCrop('Sugarcane',this)">🎋 Sugarcane</button>
+            <button class="crop-tab" onclick="selectCrop('Soybean',this)">🫘 Soybean</button>
+          </div>
+          <div class="crop-advice-box" id="cropAdvBox">
+            <strong>🌾 Wheat Advisory:</strong> Optimal sowing window: Nov 1–Nov 20. Apply DAP 50 kg/acre at sowing. Top-dress urea 25 kg/acre at crown root stage. Expected yield: 18–22 quintal/acre. Current MSP: <strong>₹2,275/quintal</strong>. Market trend: ↑ Rising.
+          </div>
+          <button style="width:100%;margin-top:10px" class="btn-apply" onclick="showToast('📱 Full advisory SMS sent to your registered mobile','success')">
+            <i class="fas fa-mobile-alt"></i> Get Full Advisory on Mobile
+          </button>
+        </div>
+        <div class="crop-advisor" style="margin-top:16px">
+          <h3>🧪 Soil Health Index <span style="font-size:0.75rem;color:var(--muted);font-weight:400;font-family:'JetBrains Mono',monospace">— Plot ID: SH-2024-4829</span></h3>
+          <div class="soil-rows">
+            <div class="soil-row">
+              <div class="soil-lbl">Nitrogen</div>
+              <div class="soil-track" onclick="showToast('🟢 Nitrogen: 68% — Good level. No immediate action needed.','success')"><div class="soil-fill" style="width:0%;background:#22c55e" data-w="68"></div></div>
+              <div class="soil-val">68%</div>
+            </div>
+            <div class="soil-row">
+              <div class="soil-lbl">Phosphorus</div>
+              <div class="soil-track" onclick="showToast('🟡 Phosphorus: 45% — Low. Apply SSP 20kg/acre.','info')"><div class="soil-fill" style="width:0%;background:#f59e0b" data-w="45"></div></div>
+              <div class="soil-val">45%</div>
+            </div>
+            <div class="soil-row">
+              <div class="soil-lbl">Potassium</div>
+              <div class="soil-track" onclick="showToast('🔵 Potassium: 81% — Excellent level.','success')"><div class="soil-fill" style="width:0%;background:#3b82f6" data-w="81"></div></div>
+              <div class="soil-val">81%</div>
+            </div>
+            <div class="soil-row">
+              <div class="soil-lbl">pH Level</div>
+              <div class="soil-track" onclick="showToast('🟣 pH 6.8 — Optimal for most crops.','success')"><div class="soil-fill" style="width:0%;background:#a855f7" data-w="72"></div></div>
+              <div class="soil-val">6.8</div>
+            </div>
+            <div class="soil-row">
+              <div class="soil-lbl">Organic C</div>
+              <div class="soil-track" onclick="showToast('⚠️ Organic Carbon: 38% — Low. Add FYM 5 tons/acre.','info')"><div class="soil-fill" style="width:0%;background:#ef4444" data-w="38"></div></div>
+              <div class="soil-val">38%</div>
+            </div>
+          </div>
+          <button style="width:100%;margin-top:14px" class="btn-apply" onclick="showToast('📄 Soil Health Card PDF downloaded successfully','success')">
+            <i class="fas fa-download"></i> Download Soil Health Card (PDF)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MANDI PRICES -->
+<div id="mandi-sec" class="mandi-section">
+  <div class="sec-label"><i class="fas fa-store"></i> Market Prices</div>
+  <div class="sec-title">Live Mandi Prices</div>
+  <div class="sec-sub">Real-time prices from 3,000+ mandis across India. Updated every hour.</div>
+  <div style="display:flex;gap:12px;margin-bottom:0;flex-wrap:wrap">
+    <select class="dash-select" onchange="renderMandi(this.value)">
+      <option value="all">All States</option><option>Chhattisgarh</option><option>Madhya Pradesh</option><option>Uttar Pradesh</option><option>Punjab</option>
+    </select>
+    <select class="dash-select" onchange="renderMandi()">
+      <option>All Crops</option><option>Wheat</option><option>Rice</option><option>Cotton</option><option>Maize</option>
+    </select>
+    <button class="dash-btn" onclick="renderMandi();showToast('🔄 Prices refreshed — Last updated just now','success')"><i class="fas fa-sync-alt"></i> Refresh Prices</button>
+    <button class="dash-btn" style="background:var(--saffron);color:var(--forest)" onclick="showToast('📊 Price report exported as CSV','success')"><i class="fas fa-download"></i> Export</button>
+  </div>
+  <div class="mandi-table-wrap">
+    <table class="mandi-table" id="mandiTable">
+      <thead><tr>
+        <th>Crop</th><th>Mandi / State</th><th>Modal Price (₹/q)</th><th>MSP (₹/q)</th><th>Min–Max</th><th>Trend</th><th>Action</th>
+      </tr></thead>
+      <tbody id="mandiBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="reg-sec">
+  <div class="reg-wrap">
+    <div class="reg-grid">
+      <div class="reg-left">
+        <div class="sec-label"><i class="fas fa-user-plus"></i> Farmer Registration</div>
+        <h2>Join 1.42 Crore Registered Farmers</h2>
+        <p>Register once. Access all government schemes, subsidies, advisories, and market prices — completely free, forever.</p>
+        <div class="reg-steps">
+          <div class="reg-step step-done">
+            <div class="step-circle"><i class="fas fa-check"></i></div>
+            <div class="step-info"><h4>Fill Basic Details</h4><p>Name, Aadhar, mobile, land information</p></div>
+          </div>
+          <div class="reg-step">
+            <div class="step-circle">2</div>
+            <div class="step-info"><h4>Aadhar OTP Verification</h4><p>Instant verification via Aadhar-linked mobile</p></div>
+          </div>
+          <div class="reg-step">
+            <div class="step-circle">3</div>
+            <div class="step-info"><h4>Profile Activated</h4><p>Unique Farmer ID + access to all services</p></div>
+          </div>
+          <div class="reg-step">
+            <div class="step-circle">4</div>
+            <div class="step-info"><h4>Apply for Schemes</h4><p>Browse and apply with one click</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="reg-form">
+        <div class="form-title"><span>📝</span> Farmer Registration Form</div>
+        <div class="form-grid2">
+          <div class="field" id="fld-name">
+            <label>Full Name *</label>
+            <input type="text" placeholder="As per Aadhar card" id="r-name">
+            <span class="err">Name is required</span>
+          </div>
+          <div class="field" id="fld-aadhar">
+            <label>Aadhar Number *</label>
+            <input type="text" placeholder="XXXX XXXX XXXX" maxlength="14" id="r-aadhar" oninput="fmtAadhar(this)">
+            <span class="err">Valid 12-digit Aadhar required</span>
+          </div>
+          <div class="field" id="fld-mobile">
+            <label>Mobile Number *</label>
+            <input type="tel" placeholder="10-digit mobile" maxlength="10" id="r-mobile">
+            <span class="err">Valid 10-digit mobile required</span>
+          </div>
+          <div class="field">
+            <label>Date of Birth</label>
+            <input type="date" id="r-dob">
+          </div>
+          <div class="field" id="fld-state">
+            <label>State *</label>
+            <select id="r-state">
+              <option value="">Select State</option>
+              <option>Chhattisgarh</option><option>Uttar Pradesh</option><option>Maharashtra</option>
+              <option>Madhya Pradesh</option><option>Rajasthan</option><option>Punjab</option>
+              <option>Haryana</option><option>Bihar</option><option>West Bengal</option><option>Odisha</option>
+            </select>
+            <span class="err">Please select your state</span>
+          </div>
+          <div class="field" id="fld-district">
+            <label>District *</label>
+            <input type="text" placeholder="Enter your district" id="r-district">
+            <span class="err">District is required</span>
+          </div>
+          <div class="field">
+            <label>Land Area (Acres)</label>
+            <input type="number" placeholder="e.g. 3.5" id="r-land" min="0" step="0.5">
+          </div>
+          <div class="field">
+            <label>Primary Crop</label>
+            <select id="r-crop">
+              <option>Wheat</option><option>Rice</option><option>Cotton</option>
+              <option>Sugarcane</option><option>Maize</option><option>Soybean</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-weight:400;text-transform:none;letter-spacing:0;font-size:0.82rem;color:var(--muted)">
+            <input type="checkbox" id="r-consent" style="margin-top:2px;width:16px;height:16px;flex-shrink:0">
+            I consent to Aadhar-based eKYC verification and agree to the Terms of Use and Privacy Policy of KrishiGov Portal.
+          </label>
+        </div>
+        <button class="submit-btn" onclick="submitReg()"><i class="fas fa-shield-alt"></i> Verify & Register with OTP</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TRACKER -->
+<div class="tracker-wrap">
+  <div class="tracker-inner">
+    <div class="sec-label" style="background:rgba(245,166,35,0.15);color:var(--saffron)"><i class="fas fa-search"></i> Application Tracker</div>
+    <div class="sec-title" style="color:#fff">Track Your Application</div>
+    <div class="tracker-controls">
+      <input class="tracker-input" placeholder="Enter Application ID (e.g. APP-847291)" id="trackerID" style="width:300px">
+      <input class="tracker-input" placeholder="Registered Mobile Number" id="trackerMob" style="width:220px">
+      <button class="tracker-search-btn" onclick="trackApp()"><i class="fas fa-search"></i> Track Status</button>
+    </div>
+    <div class="tracker-steps">
+      <div class="t-step done" onclick="showToast('✅ Application submitted on 12 Feb 2025','success')">
+        <div class="t-circle"><i class="fas fa-check"></i></div>
+        <div class="t-label">Submitted</div>
+      </div>
+      <div class="t-step done" onclick="showToast('✅ Aadhar & land records verified on 14 Feb 2025','success')">
+        <div class="t-circle"><i class="fas fa-check"></i></div>
+        <div class="t-label">Verified</div>
+      </div>
+      <div class="t-step active" onclick="showToast('⏳ Application under review by district office since 16 Feb','info')">
+        <div class="t-circle"><i class="fas fa-clock"></i></div>
+        <div class="t-label">Under Review</div>
+      </div>
+      <div class="t-step pending" onclick="showToast('🔒 Approval pending — Expected by 28 Feb 2025','info')">
+        <div class="t-circle"><i class="fas fa-stamp"></i></div>
+        <div class="t-label">Approved</div>
+      </div>
+      <div class="t-step pending" onclick="showToast('💸 Disbursement will be made after approval','info')">
+        <div class="t-circle"><i class="fas fa-rupee-sign"></i></div>
+        <div class="t-label">Disbursed</div>
+      </div>
+    </div>
+    <div class="tracker-detail">
+      <div class="td-item"><h5>Application ID</h5><p>APP-847291</p></div>
+      <div class="td-item"><h5>Scheme Name</h5><p>PM-KISAN</p></div>
+      <div class="td-item"><h5>Submitted On</h5><p>12 Feb 2025</p></div>
+      <div class="td-item"><h5>Expected By</h5><p>28 Feb 2025</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="ft-logo" onclick="gotoSection('hero')">Krishi<b>Gov</b></div>
+        <div class="ft-desc">India's Smart Agriculture E-Governance Portal — connecting 1.4 crore farmers to government schemes, real-time advisories, and market intelligence.</div>
+        <div class="ft-social">
+          <div class="soc" onclick="showToast('Opening Twitter / X...','info')"><i class="fab fa-twitter"></i></div>
+          <div class="soc" onclick="showToast('Opening Facebook...','info')"><i class="fab fa-facebook-f"></i></div>
+          <div class="soc" onclick="showToast('Opening YouTube...','info')"><i class="fab fa-youtube"></i></div>
+          <div class="soc" onclick="showToast('Opening Telegram Helpline...','info')"><i class="fab fa-telegram"></i></div>
+          <div class="soc" onclick="showToast('Opening Instagram...','info')"><i class="fab fa-instagram"></i></div>
+        </div>
+      </div>
+      <div class="ft-col">
+        <h4>Quick Access</h4>
+        <div class="ft-links">
+          <a onclick="gotoSection('hero')">Home</a>
+          <a onclick="gotoSection('dashboard')">Live Dashboard</a>
+          <a onclick="gotoSection('schemes-sec')">All Schemes</a>
+          <a onclick="gotoSection('advisory-sec')">Weather Advisory</a>
+          <a onclick="gotoSection('mandi-sec')">Mandi Prices</a>
+          <a onclick="gotoSection('reg-sec')">Register Free</a>
+        </div>
+      </div>
+      <div class="ft-col">
+        <h4>Top Schemes</h4>
+        <div class="ft-links">
+          <a onclick="openSchemeById(1)">PM-KISAN</a>
+          <a onclick="openSchemeById(2)">Fasal Bima Yojana</a>
+          <a onclick="openSchemeById(3)">Kisan Credit Card</a>
+          <a onclick="openSchemeById(4)">PM Krishi Sinchai</a>
+          <a onclick="openSchemeById(5)">Soil Health Card</a>
+          <a onclick="openSchemeById(6)">eNAM Portal</a>
+        </div>
+      </div>
+      <div class="ft-col">
+        <h4>Support</h4>
+        <div class="ft-links">
+          <a onclick="showToast('📖 Help Center opening...','info')">Help Center</a>
+          <a onclick="showToast('❓ FAQ page loading...','info')">FAQ</a>
+          <a onclick="showToast('🔒 Privacy Policy opening...','info')">Privacy Policy</a>
+          <a onclick="showToast('📄 Terms of Use opening...','info')">Terms of Use</a>
+          <a onclick="showToast('📋 RTI information loading...','info')">RTI</a>
+          <a onclick="showToast('♿ Accessibility guide loading...','info')">Accessibility</a>
+        </div>
+        <div style="margin-top:20px">
+          <button class="helpline-btn" onclick="showToast('📞 Calling Kisan Helpline 1800-180-1551...','success')">
+            <i class="fas fa-phone-alt"></i> 1800-180-1551 (Free)
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 KrishiGov Portal | Ministry of Agriculture & Farmers Welfare, Government of India</span>
+      <span style="display:flex;align-items:center;gap:6px">Made with ❤️ for Indian Farmers <span style="color:var(--saffron)">🌾</span></span>
+    </div>
+  </div>
+</footer>
+
+<!-- CHATBOT -->
+<button id="chatbot-fab" onclick="toggleChat()">
+  <i class="fas fa-comments"></i>
+  <div class="fab-badge">3</div>
+</button>
+<div id="chat-win">
+  <div class="chat-head">
+    <div class="chat-av">🌾</div>
+    <div>
+      <div class="chat-name">Krishi AI Assistant</div>
+      <div class="chat-online">Online — Replies instantly</div>
+    </div>
+    <button class="chat-x" onclick="toggleChat()"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="chat-msgs" id="chatMsgs">
+    <div class="bubble bot">👋 Jai Kisan! I'm your AI farming assistant. How can I help you today?</div>
+    <div class="bubble bot">You can ask me about schemes, weather, soil health, mandi prices, or application status.</div>
+  </div>
+  <div class="quick-btns">
+    <button class="q-btn" onclick="sendQuick('PM-KISAN apply')">PM-KISAN</button>
+    <button class="q-btn" onclick="sendQuick('check application status')">My Status</button>
+    <button class="q-btn" onclick="sendQuick('soil health advice')">Soil Health</button>
+    <button class="q-btn" onclick="sendQuick('mandi price today')">Mandi Price</button>
+  </div>
+  <div class="chat-bar">
+    <input class="chat-inp" id="chatInput" placeholder="Type your question..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="chat-send" onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<!-- WA -->
+<a id="wa" href="https://wa.me/918001801551" target="_blank" title="WhatsApp Kisan Helpline"><i class="fab fa-whatsapp"></i></a>
+
+<!-- LOGIN MODAL -->
+<div class="overlay" id="loginModal" onclick="if(event.target===this)closeModal('loginModal')">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('loginModal')"><i class="fas fa-times"></i></button>
+    <div class="modal-tabs">
+      <button class="m-tab active" onclick="switchTab('farmer',this)">Farmer Login</button>
+      <button class="m-tab" onclick="switchTab('admin',this)">Admin Login</button>
+    </div>
+    <div id="farmerLogin">
+      <h2>Welcome Back 👋</h2>
+      <p>Enter your Aadhar number to get an OTP for secure login.</p>
+      <div id="loginStep1">
+        <div class="field"><label>Aadhar Number *</label><input class="field input" id="l-aadhar" placeholder="XXXX XXXX XXXX" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;width:100%;outline:none;transition:all 0.2s;" maxlength="14" oninput="fmtAadhar(this)"></div>
+        <div class="field"><label>Registered Mobile *</label><input id="l-mobile" placeholder="10-digit mobile" maxlength="10" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;width:100%;outline:none;transition:all 0.2s;"></div>
+        <button class="submit-btn" onclick="sendOTP()"><i class="fas fa-mobile-alt"></i> Send OTP</button>
+      </div>
+      <div id="loginStep2" style="display:none">
+        <div class="otp-box">
+          <div class="otp-code" id="otpDisplay">------</div>
+          <div class="otp-hint">Demo OTP — Use this code to verify</div>
+        </div>
+        <div class="field"><label>Enter OTP *</label><input id="l-otp" placeholder="6-digit OTP" maxlength="6" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;width:100%;outline:none;letter-spacing:6px;font-family:'JetBrains Mono',monospace;font-size:1.2rem;text-align:center;"></div>
+        <button class="submit-btn" onclick="verifyOTP()"><i class="fas fa-check-circle"></i> Verify & Login</button>
+        <p style="text-align:center;margin-top:12px;font-size:0.78rem;color:var(--muted)">Didn't receive? <button onclick="sendOTP()" style="background:none;border:none;color:var(--emerald);cursor:pointer;font-weight:700;font-size:0.78rem">Resend OTP</button></p>
+      </div>
+      <p style="text-align:center;margin-top:16px;font-size:0.8rem;color:var(--muted)">New farmer? <button onclick="closeModal('loginModal');gotoSection('reg-sec')" style="background:none;border:none;color:var(--emerald);cursor:pointer;font-weight:700;font-family:'Bricolage Grotesque',sans-serif">Register here →</button></p>
+    </div>
+    <div id="adminLogin" style="display:none">
+      <h2>Admin Portal</h2>
+      <p>Secure login for authorized government officials only.</p>
+      <div class="field"><label>Username</label><input id="adm-user" placeholder="admin@krishigov.gov.in" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;width:100%;outline:none;"></div>
+      <div class="field"><label>Password</label><input type="password" id="adm-pass" placeholder="••••••••" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;width:100%;outline:none;"></div>
+      <button class="submit-btn" onclick="adminLogin()"><i class="fas fa-lock"></i> Login to Admin Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- APPLY MODAL -->
+<div class="overlay" id="applyModal" onclick="if(event.target===this)closeModal('applyModal')">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('applyModal')"><i class="fas fa-times"></i></button>
+    <div id="applyForm">
+      <h2 id="applyTitle">Apply for Scheme</h2>
+      <p id="applyDesc">Fill in your details to apply.</p>
+      <div class="field"><label>Aadhar / Farmer ID *</label><input id="ap-aadhar" placeholder="Your Aadhar number" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;width:100%;outline:none;"></div>
+      <div class="field"><label>Bank Account Number *</label><input id="ap-bank" placeholder="For Direct Benefit Transfer" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;width:100%;outline:none;"></div>
+      <div class="field"><label>IFSC Code *</label><input id="ap-ifsc" placeholder="e.g. SBIN0001234" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;width:100%;outline:none;"></div>
+      <div class="field"><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-weight:400;text-transform:none;letter-spacing:0;font-size:0.8rem;color:var(--muted)"><input type="checkbox" id="ap-decl" style="margin-top:2px;flex-shrink:0"> I declare all information is accurate and I meet eligibility criteria for this scheme.</label></div>
+      <button class="submit-btn" onclick="submitApplication()"><i class="fas fa-paper-plane"></i> Submit Application</button>
+    </div>
+    <div id="applySuccess" style="display:none">
+      <div class="success-screen">
+        <div class="success-icon">✅</div>
+        <h3>Application Submitted!</h3>
+        <p>Your application has been received. You'll get an SMS update on your registered mobile.</p>
+        <div class="ref-code" id="refCode" onclick="showToast('📋 Reference ID copied to clipboard','success')">APP-000000</div>
+        <p style="font-size:0.8rem;color:var(--muted)">Click above to copy your reference ID</p>
+        <button class="submit-btn" style="margin-top:16px" onclick="gotoSection('tracker-wrap');closeModal('applyModal')">Track Application →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REG SUCCESS MODAL -->
+<div class="overlay" id="regSuccessModal" onclick="if(event.target===this)closeModal('regSuccessModal')">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('regSuccessModal')"><i class="fas fa-times"></i></button>
+    <div id="regOTPStep">
+      <h2>Verify Your Mobile</h2>
+      <p>An OTP has been sent to your Aadhar-linked mobile number.</p>
+      <div class="otp-box">
+        <div class="otp-code" id="regOTPDisplay">------</div>
+        <div class="otp-hint">Demo OTP — Use this code to complete registration</div>
+      </div>
+      <div class="field"><label>Enter OTP *</label><input id="reg-otp" placeholder="6-digit OTP" maxlength="6" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:1.3rem;font-family:'JetBrains Mono',monospace;width:100%;outline:none;text-align:center;letter-spacing:8px;"></div>
+      <button class="submit-btn" onclick="verifyRegOTP()"><i class="fas fa-user-check"></i> Complete Registration</button>
+    </div>
+    <div id="regSuccessStep" style="display:none">
+      <div class="success-screen">
+        <div class="success-icon">🎉</div>
+        <h3>Registration Successful!</h3>
+        <p>Welcome to KrishiGov! Your farmer profile has been created. You can now apply for all government schemes.</p>
+        <div class="ref-code" id="farmerID" onclick="showToast('🆔 Farmer ID copied!','success')">KG-00000</div>
+        <p style="font-size:0.8rem;color:var(--muted)">Your unique Farmer ID — save this for future reference</p>
+        <button class="submit-btn" style="margin-top:16px" onclick="gotoSection('schemes-sec');closeModal('regSuccessModal')">Browse Schemes →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ SUPABASE CLIENT ============
+const supabaseClient = supabase.createClient(
+  "https://pkxghpflppggkrpnxpir.supabase.co",
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBreGdocGZscHBnZ2tycG54cGlyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzIxMjgzMTIsImV4cCI6MjA4NzcwNDMxMn0.soUHHSGtAvPq6EtQ3UiOd3ErokVEJZlRchsgRpSo5Ho"
+);
+console.log("Supabase Ready ✅");
+
+// ============ DATA ============
+const SCHEMES = [
+  { id:1, name:"PM-KISAN Samman Nidhi", cat:"subsidy", icon:"💸", iconBg:"rgba(26,128,64,0.12)", benefit:"₹6,000/year — Direct Bank Transfer", eligibility:"All small & marginal farmers", deadline:"Mar 31, 2025", status:"open", statusLabel:"● Open", desc:"Direct income support of ₹6,000 per year to all registered farmer families in 3 equal installments." },
+  { id:2, name:"Pradhan Mantri Fasal Bima", cat:"insurance", icon:"🛡️", iconBg:"rgba(43,108,176,0.1)", benefit:"Crop Insurance up to ₹2 Lakh", eligibility:"All notified crop farmers", deadline:"Apr 15, 2025", status:"open", statusLabel:"● Open", desc:"Comprehensive crop insurance covering natural calamities, pest attacks, and post-harvest losses." },
+  { id:3, name:"Kisan Credit Card (KCC)", cat:"credit", icon:"💳", iconBg:"rgba(245,166,35,0.12)", benefit:"Credit up to ₹3 Lakh @ 4% interest", eligibility:"All farmer families", deadline:"Jun 30, 2025", status:"open", statusLabel:"● Open", desc:"Flexible credit for agricultural operations, allied activities, and consumption at subsidized 4% interest." },
+  { id:4, name:"PM Krishi Sinchai Yojana", cat:"irrigation", icon:"💧", iconBg:"rgba(14,165,233,0.1)", benefit:"90% subsidy on drip/sprinkler", eligibility:"Small & marginal farmers", deadline:"Feb 28, 2025", status:"closing", statusLabel:"⚡ Closing Soon", desc:"Water conservation and assured irrigation with heavy subsidies on micro-irrigation systems." },
+  { id:5, name:"Soil Health Card Scheme", cat:"subsidy", icon:"🌱", iconBg:"rgba(26,128,64,0.12)", benefit:"Free soil testing + fertilizer advisory", eligibility:"All farmers", deadline:"Ongoing", status:"open", statusLabel:"● Open", desc:"Free soil health cards with nutrient status, pH levels, and crop-specific fertilizer recommendations." },
+  { id:6, name:"National Agri Market (eNAM)", cat:"subsidy", icon:"🏪", iconBg:"rgba(168,85,247,0.1)", benefit:"Online mandi — 20% better prices", eligibility:"Registered farmers with smartphone", deadline:"Ongoing", status:"new", statusLabel:"★ New", desc:"Online trading portal linking farmers to 1,000+ mandis across India for better price discovery and transparency." },
+];
+
+const MANDI_DATA = [
+  { crop:"🌾 Wheat", mandi:"Raipur, CG", price:2290, msp:2275, min:2200, max:2380, trend:"up", dot:"#22c55e" },
+  { crop:"🍚 Rice (Common)", mandi:"Lucknow, UP", price:2150, msp:2183, min:2050, max:2250, trend:"down", dot:"#3b82f6" },
+  { crop:"🌽 Maize", mandi:"Pune, MH", price:2105, msp:2090, min:2010, max:2180, trend:"up", dot:"#f59e0b" },
+  { crop:"🪴 Cotton (Long)", mandi:"Nagpur, MH", price:7150, msp:7020, min:6900, max:7400, trend:"up", dot:"#a855f7" },
+  { crop:"🎋 Sugarcane", mandi:"Meerut, UP", price:350, msp:340, min:330, max:365, trend:"same", dot:"#06b6d4" },
+  { crop:"🫘 Soybean", mandi:"Indore, MP", price:4750, msp:4892, min:4600, max:4950, trend:"down", dot:"#ef4444" },
+  { crop:"🌾 Wheat (Grade A)", mandi:"Ludhiana, PB", price:2340, msp:2275, min:2290, max:2400, trend:"up", dot:"#22c55e" },
+  { crop:"🧅 Mustard", mandi:"Jaipur, RJ", price:5200, msp:5650, min:5000, max:5400, trend:"down", dot:"#f97316" },
+];
+
+const CHAT_KB = {
+  'pm-kisan': "💰 PM-KISAN provides ₹6,000/year to farmer families in 3 installments.\n\nTo apply:\n1. Go to Schemes section\n2. Click PM-KISAN → Apply Now\n3. Fill Aadhar + bank details\n4. Verify & submit\n\nFunds credited directly to your DBT-linked bank account within 30 days!",
+  'status': "📊 To track your application:\n1. Scroll to Application Tracker section\n2. Enter your Application ID\n3. Enter registered mobile\n4. Click Track Status\n\nCurrent avg processing time: 7–10 working days.",
+  'soil': "🧪 Your Soil Health Index:\n\n🟢 Nitrogen: 68% — Adequate\n🟡 Phosphorus: 45% — Low, apply SSP 20 kg/acre\n🔵 Potassium: 81% — Excellent\n🟣 pH: 6.8 — Optimal\n🔴 Organic Carbon: 38% — Low, add FYM\n\nDownload your full Soil Health Card from the Advisory section.",
+  'mandi': "💹 Today's Mandi Prices (Modal):\n\n🌾 Wheat: ₹2,290/q (MSP ₹2,275)\n🍚 Rice: ₹2,150/q (MSP ₹2,183)\n🌽 Maize: ₹2,105/q (MSP ₹2,090)\n🪴 Cotton: ₹7,150/q (MSP ₹7,020)\n🫘 Soybean: ₹4,750/q (MSP ₹4,892)\n\nFor full live prices, visit Mandi Prices section.",
+  'weather': "🌦️ Current Weather — Raipur, CG:\n\n🌡️ Temperature: 28°C\n💧 Humidity: 72%\n💨 Wind: 14 km/h\n🌧️ Rainfall: 12mm\n\n⚠️ ALERT: High humidity — Wheat Rust risk. Spray fungicide within 48 hrs.\n\nFull 5-day forecast in Advisory section.",
+  'register': "✍️ Registration is FREE and takes just 2 minutes!\n\nYou need:\n• Aadhar card number\n• Aadhar-linked mobile\n• Bank account (IFSC)\n• Land details\n\nScroll to Registration section to begin. You'll get a unique Farmer ID instantly!",
+  'scheme': "📋 Currently 52 active schemes! Top ones:\n\n1. PM-KISAN — ₹6,000/year cash\n2. Fasal Bima — Crop insurance\n3. KCC — Credit at 4%\n4. PM Sinchai — 90% irrigation subsidy\n5. Soil Health Card — Free\n\nView all in the Schemes section.",
+  'default': "I can help you with:\n\n📋 Scheme applications\n📊 Application status\n🌾 Crop advisories\n🌦️ Weather alerts\n💹 Mandi prices\n🧪 Soil health\n\nJust ask me anything or use the quick buttons above!"
+};
+
+const CROP_ADVICE = {
+  Wheat: "🌾 <strong>Wheat Advisory:</strong> Optimal sowing: Nov 1–20. Apply DAP 50 kg/acre at sowing, urea 25 kg/acre at crown root stage. Expected yield: 18–22 q/acre. Current MSP: <strong>₹2,275/q</strong>. Market trend: <span style='color:#16a34a'>↑ Rising (+₹15 from last week)</span>. Pest watch: Rust risk HIGH — spray Propiconazole now.",
+  Rice: "🍚 <strong>Rice Advisory:</strong> Transplanting: Jun 15–Jul 15. Maintain 2–5cm water level. Apply NPK 120:60:60 kg/ha. Expected yield: 22–28 q/acre. Current MSP: <strong>₹2,183/q</strong>. Market trend: <span style='color:#ef4444'>↓ Slight dip (seasonal)</span>. Stem borer alert — use Cartap Hydrochloride.",
+  Cotton: "🪴 <strong>Cotton Advisory:</strong> Sow after first monsoon rain (Jun–Jul). Apply FYM 5 tons + NPK 32:16:16. Current MSP: <strong>₹7,020/q</strong>. Market: <span style='color:#16a34a'>↑ Good demand</span>. CRITICAL: Pink Bollworm — deploy pheromone traps immediately. Avoid continuous same pesticide.",
+  Maize: "🌽 <strong>Maize Advisory:</strong> Rabi sowing: Oct–Nov. Apply nitrogen in 3 splits (1/3 basal, 1/3 at knee height, 1/3 tasseling). Expected yield: 25–35 q/acre. MSP: <strong>₹2,090/q</strong>. Market: <span style='color:#16a34a'>↑ Rising</span>. Fall Armyworm alert — use Emamectin Benzoate spray.",
+  Sugarcane: "🎋 <strong>Sugarcane Advisory:</strong> Planting: Feb–Mar. Deep plowing required. Apply FYM 25 tons/acre + NPK 250:100:100 kg/ha split over 3 months. Duration: 10–12 months. Average recovery: 10.5%. SAP: ₹350/q. Watch for Red Rot disease — remove affected stalks immediately.",
+  Soybean: "🫘 <strong>Soybean Advisory:</strong> Kharif crop — sow Jun 15–Jul 15. Inoculate seeds with Rhizobium + PSB culture. Row spacing: 45cm. Apply DAP 100 kg/ha basal. MSP: <strong>₹4,892/q</strong>. Market: <span style='color:#ef4444'>↓ Below MSP</span> — consider holding stock or selling via eNAM.",
+};
+
+const TICKER_ITEMS = [
+  "🌾 PM-KISAN 18th Installment Released — Check Your Account Now",
+  "⚠️ Wheat Rust Alert Issued for MP & CG — Apply Fungicide",
+  "📋 New: Drone Subsidy Scheme for Farmers — Apply by Mar 31",
+  "💰 MSP for Wheat 2024-25: ₹2,275/quintal Announced",
+  "🌧 IMD Forecast: Above-Normal Rainfall for Kharif 2025",
+  "🔔 Soil Health Card Renewal — Free Testing at KVK Centers",
+  "📊 Rabi Sowing 2024-25: 8% Above Last Year Target",
+  "🏦 KCC Interest Subvention: 3% Additional Relief Available",
+];
+
+// ============ INIT ============
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('splash').classList.add('gone'), 2400);
+  initTicker();
+  renderSchemes(SCHEMES);
+  renderMandi();
+  animateHeroCards();
+  initCharts();
+  setTimeout(animateImpact, 3000);
+  setTimeout(animateSoilBars, 3500);
+});
+
+// ============ TICKER ============
+function initTicker() {
+  const track = document.getElementById('tickerTrack');
+  const items = [...TICKER_ITEMS, ...TICKER_ITEMS];
+  track.innerHTML = items.map(t => `<span class="ticker-item">▶ ${t}</span>`).join('');
+}
+
+// ============ NAV ============
+function gotoSection(id) {
+  const el = document.getElementById(id) || document.querySelector(`.${id}`);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+}
+function toggleMob() {
+  document.getElementById('mobNav').classList.toggle('open');
+}
+
+// ============ LANGUAGE ============
+let isHindi = false;
+const T = {
+  heroDesc: { en: "A unified digital platform connecting 1.4 crore farmers to government schemes, real-time advisories, and market intelligence — secure, accessible, impactful.", hi: "एक एकीकृत डिजिटल प्लेटफॉर्म जो 1.4 करोड़ किसानों को सरकारी योजनाओं, रियल-टाइम सलाह और बाज़ार की जानकारी से जोड़ता है।" },
+  featTitle: { en: "Everything a Farmer Needs", hi: "किसान की हर जरूरत" },
+  featSub: { en: "One portal. All services. From subsidies to soil health — available 24/7 in your language.", hi: "एक पोर्टल। सभी सेवाएं। सब्सिडी से मृदा स्वास्थ्य तक — आपकी भाषा में 24/7 उपलब्ध।" },
+};
+function toggleLang() {
+  isHindi = !isHindi;
+  document.getElementById('langToggle').textContent = isHindi ? 'English' : 'हिंदी';
+  Object.keys(T).forEach(k => {
+    const el = document.getElementById(k);
+    if (el) el.textContent = isHindi ? T[k].hi : T[k].en;
+  });
+  showToast(isHindi ? '🇮🇳 Hindi / हिंदी में बदला गया' : '🇬🇧 Switched to English', 'success');
+}
+
+// ============ COUNTERS ============
+function animateVal(el, start, end, dur, fmt) {
+  const t0 = performance.now();
+  const tick = (now) => {
+    const p = Math.min((now - t0) / dur, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    el.textContent = fmt(start + (end - start) * ease);
+    if (p < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function animateHeroCards() {
+  animateVal(document.getElementById('hc1'), 0, 1.42, 1800, v => v.toFixed(2) + ' Cr');
+  animateVal(document.getElementById('hc2'), 0, 52, 1400, v => Math.floor(v));
+  animateVal(document.getElementById('hc3'), 0, 48000, 2000, v => '₹' + Math.floor(v).toLocaleString('en-IN') + ' Cr');
+  animateVal(document.getElementById('hc4'), 0, 28, 1200, v => Math.floor(v));
+}
+function animateImpact() {
+  document.querySelectorAll('.impact-num[data-target]').forEach(el => {
+    const t = parseInt(el.dataset.target);
+    const fmt = el.dataset.fmt;
+    animateVal(el, 0, t, 2200, v => {
+      if (fmt === 'crore') return (v / 10000000).toFixed(2) + ' Cr';
+      if (fmt === 'k-cr') return Math.floor(v / 1000) + ',000';
+      return Math.floor(v).toLocaleString('en-IN');
+    });
+  });
+}
+function animateSoilBars() {
+  document.querySelectorAll('.soil-fill[data-w]').forEach(bar => {
+    bar.style.width = bar.dataset.w + '%';
+  });
+}
+
+// ============ CHARTS ============
+let charts = {};
+function initCharts() {
+  const font = "'Bricolage Grotesque', sans-serif";
+  Chart.defaults.font.family = font;
+  Chart.defaults.color = '#6B7280';
+
+  const pc = document.getElementById('prodChart').getContext('2d');
+  const g1 = pc.createLinearGradient(0,0,0,280); g1.addColorStop(0,'rgba(26,128,64,0.5)'); g1.addColorStop(1,'rgba(26,128,64,0.02)');
+  const g2 = pc.createLinearGradient(0,0,0,280); g2.addColorStop(0,'rgba(245,166,35,0.5)'); g2.addColorStop(1,'rgba(245,166,35,0.02)');
+  charts.prod = new Chart(pc, { type:'bar', data:{ labels:['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'], datasets:[{ label:'Wheat (Lakh MT)', data:[120,145,132,160,155,170,148,165,180,175,190,210], backgroundColor:'rgba(26,128,64,0.75)', borderRadius:6, borderSkipped:false },{ label:'Rice (Lakh MT)', data:[90,110,125,105,130,115,140,135,120,145,130,160], backgroundColor:'rgba(245,166,35,0.75)', borderRadius:6, borderSkipped:false }]}, options:{ responsive:true, plugins:{ legend:{ labels:{ boxWidth:12, padding:16 }}}, scales:{ x:{ grid:{ display:false }}, y:{ grid:{ color:'rgba(0,0,0,0.04)' }}}}});
+
+  charts.scheme = new Chart(document.getElementById('schemeChart').getContext('2d'), { type:'doughnut', data:{ labels:['PM-KISAN','Fasal Bima','KCC','Irrigation','Others'], datasets:[{ data:[35,22,18,15,10], backgroundColor:['#1A8040','#34C05A','#F5A623','#3b82f6','#8b5cf6'], borderWidth:0, hoverOffset:10 }]}, options:{ responsive:true, cutout:'65%', plugins:{ legend:{ position:'bottom', labels:{ padding:14, boxWidth:12 }}}}});
+
+  const rc = document.getElementById('regChart').getContext('2d');
+  const g3 = rc.createLinearGradient(0,0,0,150); g3.addColorStop(0,'rgba(26,128,64,0.3)'); g3.addColorStop(1,'rgba(26,128,64,0)');
+  charts.reg = new Chart(rc, { type:'line', data:{ labels:['Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb'], datasets:[{ label:'Registrations (Thousands)', data:[820,940,1100,1050,1200,1350,1280,1420,1500,1650,1720,1890], borderColor:'#1A8040', backgroundColor:g3, fill:true, tension:0.4, pointBackgroundColor:'#1A8040', pointRadius:4, pointHoverRadius:7 }]}, options:{ responsive:true, plugins:{ legend:{ labels:{ boxWidth:12 }}}, scales:{ x:{ grid:{ display:false }}, y:{ grid:{ color:'rgba(0,0,0,0.04)' }}}}});
+}
+function updateCharts(state) {
+  const m = { all:1, up:1.25, mh:1.08, mp:0.92, rj:0.78, cg:0.65, pb:1.18, hr:1.05, bi:0.88 }[state||'all'] || 1;
+  charts.prod.data.datasets.forEach(d => { d.data = d.data.map(v => Math.floor(v * m * (0.88 + Math.random() * 0.24))); });
+  charts.prod.update('active');
+  charts.reg.data.datasets[0].data = charts.reg.data.datasets[0].data.map(v => Math.floor(v * m * (0.9 + Math.random() * 0.2)));
+  charts.reg.update('active');
+  showToast('📊 Dashboard updated for selected filter', 'success');
+}
+function refreshDash() {
+  updateCharts(document.getElementById('stateFilter').value);
+  showToast('🔄 Dashboard refreshed — Data current as of now', 'success');
+}
+function exportDash() {
+  showToast('📥 Dashboard report exported as CSV successfully', 'success');
+}
+
+// ============ SCHEMES ============
+let activeFilter = 'all';
+function renderSchemes(list) {
+  const grid = document.getElementById('schemesGrid');
+  document.getElementById('schemesCount').textContent = `Showing ${list.length} scheme${list.length !== 1 ? 's' : ''}`;
+  grid.innerHTML = list.map(s => `
+    <div class="scheme-card" onclick="openSchemeById(${s.id})">
+      <div class="sc-head">
+        <div class="sc-icon" style="background:${s.iconBg}">${s.icon}</div>
+        <div>
+          <div class="sc-name">${s.name}</div>
+          <div class="sc-cat">${s.cat.charAt(0).toUpperCase()+s.cat.slice(1)} Scheme</div>
+          <span class="sc-pill ${s.status==='open'?'pill-open':s.status==='new'?'pill-new':'pill-closing'}">${s.statusLabel}</span>
+        </div>
+      </div>
+      <div class="sc-benefit">🎁 ${s.benefit}</div>
+      <div class="sc-meta">
+        <span>👥 ${s.eligibility}</span>
+        <span class="${s.deadline!=='Ongoing'?'sc-deadline':''}">📅 ${s.deadline}</span>
+      </div>
+      <div class="sc-btns">
+        <button class="btn-apply" onclick="event.stopPropagation();openApply(${s.id})">Apply Now →</button>
+        <button class="btn-info" onclick="event.stopPropagation();showSchemeInfo(${s.id})"><i class="fas fa-info"></i></button>
+        <button class="btn-track" onclick="event.stopPropagation();showToast('🔍 Checking eligibility for ${s.name.replace(/'/g,'...')}...','info')"><i class="fas fa-check-circle"></i> Eligibility</button>
+      </div>
+    </div>`).join('');
+}
+function filterSchemes(q) {
+  const f = SCHEMES.filter(s => s.name.toLowerCase().includes(q.toLowerCase()) || s.cat.includes(q.toLowerCase()) || s.benefit.toLowerCase().includes(q.toLowerCase()));
+  renderSchemes(activeFilter === 'all' ? f : f.filter(s => s.cat === activeFilter));
+}
+function filterCat(cat, btn) {
+  activeFilter = cat;
+  document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  const q = document.getElementById('schemeSearch').value;
+  const list = cat === 'all' ? SCHEMES : SCHEMES.filter(s => s.cat === cat);
+  renderSchemes(q ? list.filter(s => s.name.toLowerCase().includes(q.toLowerCase())) : list);
+}
+function openSchemeById(id) {
+  const s = SCHEMES.find(x => x.id === id);
+  if (!s) return;
+  openApply(id);
+}
+function openApply(id) {
+  const s = SCHEMES.find(x => x.id === id);
+  document.getElementById('applyTitle').textContent = `Apply: ${s.name}`;
+  document.getElementById('applyDesc').textContent = `${s.desc} Benefit: ${s.benefit}`;
+  document.getElementById('applyForm').style.display = '';
+  document.getElementById('applySuccess').style.display = 'none';
+  document.getElementById('ap-aadhar').value = '';
+  document.getElementById('ap-bank').value = '';
+  document.getElementById('ap-ifsc').value = '';
+  document.getElementById('ap-decl').checked = false;
+  openModal('applyModal');
+}
+function showSchemeInfo(id) {
+  const s = SCHEMES.find(x => x.id === id);
+  showToast(`ℹ️ ${s.name}: ${s.desc.substring(0,80)}...`, 'info');
+}
+function submitApplication() {
+  const a = document.getElementById('ap-aadhar').value;
+  const b = document.getElementById('ap-bank').value;
+  const ifsc = document.getElementById('ap-ifsc').value;
+  const d = document.getElementById('ap-decl').checked;
+  if (!a || !b || !ifsc) { showToast('⚠️ Please fill all required fields', 'error'); return; }
+  if (!d) { showToast('⚠️ Please accept the declaration', 'error'); return; }
+  const ref = 'APP-' + Math.floor(100000 + Math.random() * 900000);
+  document.getElementById('refCode').textContent = ref;
+  document.getElementById('applyForm').style.display = 'none';
+  document.getElementById('applySuccess').style.display = '';
+  showToast('✅ Application submitted successfully!', 'success');
+}
+
+// ============ MANDI ============
+function renderMandi() {
+  const body = document.getElementById('mandiBody');
+  body.innerHTML = MANDI_DATA.map(r => `
+    <tr onclick="showToast('📊 Full ${r.crop} price history and forecast opening...','info')">
+      <td><div class="crop-tag"><span class="crop-dot" style="background:${r.dot}"></span>${r.crop}</div></td>
+      <td>${r.mandi}</td>
+      <td class="${r.trend==='up'?'price-up':r.trend==='down'?'price-down':'price-same'}">₹${r.price.toLocaleString('en-IN')}</td>
+      <td class="msp-val">₹${r.msp.toLocaleString('en-IN')}</td>
+      <td style="font-size:0.8rem;color:var(--muted)">₹${r.min}–₹${r.max}</td>
+      <td class="trend-cell ${r.trend==='up'?'trend-up':r.trend==='down'?'trend-down':''}">
+        ${r.trend==='up'?'▲ Rising':r.trend==='down'?'▼ Falling':'→ Stable'}
+      </td>
+      <td><button style="background:var(--forest);color:#fff;border:none;border-radius:7px;padding:5px 12px;font-size:0.75rem;cursor:pointer;font-family:'Bricolage Grotesque',sans-serif;font-weight:700" onclick="event.stopPropagation();showToast('💹 Price alert set for ${r.crop}','success')">Set Alert</button></td>
+    </tr>`).join('');
+}
+
+// ============ ADVISORY ============
+function selectCrop(crop, btn) {
+  document.querySelectorAll('.crop-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('cropAdvBox').innerHTML = CROP_ADVICE[crop] || 'Select a crop for advisory.';
+}
+
+// ============ REGISTRATION ============
+function fmtAadhar(el) {
+  let v = el.value.replace(/\D/g,'').slice(0,12);
+  el.value = v.replace(/(.{4})(.{0,4})(.{0,4})/,'$1 $2 $3').trim();
+}
+function validateField(id, check) {
+  const fld = document.getElementById(id);
+  const wrap = fld?.closest('.field');
+  if (!wrap) return check;
+  if (!check) { wrap.classList.add('invalid'); return false; }
+  wrap.classList.remove('invalid'); return true;
+}
+// Store form data temporarily until OTP is verified
+let pendingFarmerData = null;
+
+function submitReg() {
+  const name = document.getElementById('r-name').value.trim();
+  const aadhar = document.getElementById('r-aadhar').value.replace(/\s/g,'');
+  const mobile = document.getElementById('r-mobile').value.trim();
+  const state = document.getElementById('r-state').value;
+  const district = document.getElementById('r-district').value.trim();
+  const consent = document.getElementById('r-consent').checked;
+  let ok = true;
+  ok = validateField('r-name', name.length > 1) && ok;
+  ok = validateField('r-aadhar', aadhar.length === 12) && ok;
+  ok = validateField('r-mobile', mobile.length === 10 && /^\d+$/.test(mobile)) && ok;
+  ok = validateField('r-state', !!state) && ok;
+  ok = validateField('r-district', district.length > 1) && ok;
+  if (!ok) { showToast('\u26a0\ufe0f Please fix the highlighted fields', 'error'); return; }
+  if (!consent) { showToast('\u26a0\ufe0f Please accept the consent to proceed', 'error'); return; }
+
+  pendingFarmerData = { name, mobile, state, district, aadhar };
+
+  const otp = Math.floor(100000 + Math.random() * 900000);
+  sessionStorage.setItem('reg_otp', otp);
+  document.getElementById('regOTPDisplay').textContent = otp;
+  document.getElementById('regOTPStep').style.display = '';
+  document.getElementById('regSuccessStep').style.display = 'none';
+  document.getElementById('reg-otp').value = '';
+  openModal('regSuccessModal');
+}
+
+async function verifyRegOTP() {
+  const entered = document.getElementById('reg-otp').value.trim();
+  const saved = sessionStorage.getItem('reg_otp');
+  if (entered !== saved) {
+    showToast('❌ Incorrect OTP. Please try again.', 'error');
+    return;
+  }
+  const fid = 'KG-' + Math.floor(10000 + Math.random() * 90000);
+  showToast('⏳ Saving your registration...', 'info');
+  try {
+    const { data, error } = await supabaseClient
+      .from('farmers')
+      .insert([{
+        name: pendingFarmerData.name,
+        mobile: pendingFarmerData.mobile,
+        state: pendingFarmerData.state,
+        district: pendingFarmerData.district,
+        aadhar: pendingFarmerData.aadhar,
+        farmer_id: fid,
+        created_at: new Date().toISOString()
+      }]);
+    if (error) {
+      console.error('Supabase error:', error);
+      showToast('❌ Error: ' + error.message, 'error');
+      return;
+    }
+    document.getElementById('farmerID').textContent = fid;
+    document.getElementById('regOTPStep').style.display = 'none';
+    document.getElementById('regSuccessStep').style.display = '';
+    showToast('🎉 Registered & saved to Supabase! ID: ' + fid, 'success');
+    pendingFarmerData = null;
+  } catch (err) {
+    console.error('Supabase error:', err);
+    showToast('❌ Could not connect to Supabase. Check console.', 'error');
+  }
+}
+
+// ============ TRACKER ============
+function trackApp() {
+  const id = document.getElementById('trackerID').value.trim();
+  const mob = document.getElementById('trackerMob').value.trim();
+  if (!id && !mob) { showToast('⚠️ Enter your Application ID or mobile number', 'error'); return; }
+  showToast(`🔍 Tracking application ${id || mob}... Status: Under Review`, 'info');
+  setTimeout(() => showToast('📱 Status SMS sent to your registered mobile', 'success'), 1500);
+}
+
+// ============ LOGIN ============
+let otpSent = false;
+function sendOTP() {
+  const a = document.getElementById('l-aadhar').value;
+  const m = document.getElementById('l-mobile').value;
+  if (!a || !m) { showToast('⚠️ Enter Aadhar and mobile number', 'error'); return; }
+  const otp = Math.floor(100000 + Math.random() * 900000);
+  sessionStorage.setItem('login_otp', otp);
+  document.getElementById('otpDisplay').textContent = otp;
+  document.getElementById('loginStep1').style.display = 'none';
+  document.getElementById('loginStep2').style.display = '';
+  otpSent = true;
+  showToast('📱 OTP sent to your Aadhar-linked mobile', 'success');
+}
+function verifyOTP() {
+  const entered = document.getElementById('l-otp').value.trim();
+  const saved = sessionStorage.getItem('login_otp');
+  if (entered === saved) {
+    closeModal('loginModal');
+    showToast('✅ Login successful! Welcome back, Farmer!', 'success');
+    setTimeout(() => showToast('📊 Your dashboard is ready — 3 pending notifications', 'info'), 1500);
+  } else {
+    showToast('❌ Incorrect OTP. Please try again.', 'error');
+  }
+}
+function switchTab(tab, btn) {
+  document.querySelectorAll('.m-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('farmerLogin').style.display = tab === 'farmer' ? '' : 'none';
+  document.getElementById('adminLogin').style.display = tab === 'admin' ? '' : 'none';
+}
+function adminLogin() {
+  const u = document.getElementById('adm-user').value;
+  const p = document.getElementById('adm-pass').value;
+  if (!u || !p) { showToast('⚠️ Enter admin credentials', 'error'); return; }
+  if (u.includes('@') && p.length >= 6) {
+    closeModal('loginModal');
+    showToast('🔐 Admin login successful! Redirecting to admin panel...', 'success');
+  } else {
+    showToast('❌ Invalid credentials', 'error');
+  }
+}
+
+// ============ MODAL ============
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ============ CHATBOT ============
+let chatOpen = false;
+function toggleChat() {
+  chatOpen = !chatOpen;
+  const win = document.getElementById('chat-win');
+  const fab = document.getElementById('chatbot-fab');
+  win.classList.toggle('open', chatOpen);
+  fab.querySelector('i').className = chatOpen ? 'fas fa-times' : 'fas fa-comments';
+  if (chatOpen) { fab.querySelector('.fab-badge').style.display = 'none'; }
+}
+function sendQuick(q) {
+  addBubble(q, 'user');
+  setTimeout(() => { showTyping(); setTimeout(() => { removeTyping(); addBubble(getBotReply(q), 'bot'); }, 900); }, 100);
+}
+function sendChat() {
+  const inp = document.getElementById('chatInput');
+  const msg = inp.value.trim();
+  if (!msg) return;
+  inp.value = '';
+  addBubble(msg, 'user');
+  showTyping();
+  setTimeout(() => { removeTyping(); addBubble(getBotReply(msg), 'bot'); }, 900);
+}
+function addBubble(text, type) {
+  const msgs = document.getElementById('chatMsgs');
+  const el = document.createElement('div');
+  el.className = `bubble ${type}`;
+  el.innerHTML = text.replace(/\n/g, '<br>');
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function showTyping() {
+  const msgs = document.getElementById('chatMsgs');
+  const el = document.createElement('div');
+  el.className = 'bubble bot typing-indicator';
+  el.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+  msgs.appendChild(el);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function removeTyping() {
+  const t = document.querySelector('.typing-indicator');
+  if (t) t.remove();
+}
+function getBotReply(msg) {
+  const m = msg.toLowerCase();
+  if (m.includes('pm-kisan') || m.includes('kisan') || m.includes('6000')) return CHAT_KB['pm-kisan'];
+  if (m.includes('status') || m.includes('application') || m.includes('track')) return CHAT_KB['status'];
+  if (m.includes('soil') || m.includes('nitrogen') || m.includes('npk') || m.includes('ph')) return CHAT_KB['soil'];
+  if (m.includes('mandi') || m.includes('price') || m.includes('rate') || m.includes('msp')) return CHAT_KB['mandi'];
+  if (m.includes('weather') || m.includes('rain') || m.includes('alert') || m.includes('pest')) return CHAT_KB['weather'];
+  if (m.includes('register') || m.includes('signup') || m.includes('join')) return CHAT_KB['register'];
+  if (m.includes('scheme') || m.includes('subsidy') || m.includes('benefit')) return CHAT_KB['scheme'];
+  return CHAT_KB['default'];
+}
+
+// ============ TOAST ============
+function showToast(msg, type = 'success') {
+  const c = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  const icon = type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️';
+  el.innerHTML = `<span>${icon}</span> ${msg}`;
+  c.appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('show')));
+  setTimeout(() => {
+    el.classList.remove('show');
+    setTimeout(() => el.remove(), 500);
+  }, 3500);
+}
+
+// ============ SCROLL ACTIVE NAV ============
+const sections = ['hero','dashboard','schemes-sec','advisory-sec','mandi-sec','reg-sec'];
+const navLinks = document.querySelectorAll('.nav-link');
+window.addEventListener('scroll', () => {
+  const scrollPos = window.scrollY + 100;
+  sections.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el && scrollPos >= el.offsetTop && scrollPos < (el.offsetTop + el.offsetHeight)) {
+      navLinks.forEach(l => l.classList.remove('active'));
+      if (navLinks[i]) navLinks[i].classList.add('active');
+    }
+  });
+});
+
+// ============ INTERSECTION OBSERVER for impact counters ============
+const impactObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { animateImpact(); impactObs.disconnect(); } });
+}, { threshold: 0.3 });
+document.querySelectorAll('.impact-num').forEach(el => impactObs.observe(el));
+
+const soilObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { animateSoilBars(); soilObs.disconnect(); } });
+}, { threshold: 0.3 });
+document.querySelectorAll('.soil-fill').forEach(el => soilObs.observe(el));
+
+</script>
+</body>
+</html>
