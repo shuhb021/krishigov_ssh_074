@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KrishiGov — Smart Agriculture E-Governance Portal</title>
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Clash+Display:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,300;400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<!-- Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<!-- Styles -->
+<link rel="stylesheet" href="css/styles.css">
+
+<!-- Libraries (must load before our JS) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+
+<!-- TOAST CONTAINER -->
+<div id="toast-container"></div>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-emblem">🌾</div>
+  <div class="splash-name">Krishi<b>Gov</b></div>
+  <div class="splash-tagline">Smart Agriculture E-Governance Portal</div>
+  <div class="splash-track"><div class="splash-fill"></div></div>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <div class="nav-logo" onclick="gotoSection('hero')">
+    <div class="logo-mark">🌾</div>
+    Krishi<span>Gov</span>
+  </div>
+  <div class="nav-center">
+    <button class="nav-link active" onclick="gotoSection('hero')">Home</button>
+    <button class="nav-link" onclick="gotoSection('dashboard')">Dashboard</button>
+    <button class="nav-link" onclick="gotoSection('schemes-sec')">Schemes</button>
+    <button class="nav-link" onclick="gotoSection('advisory-sec')">Advisory</button>
+    <button class="nav-link" onclick="gotoSection('mandi-sec')">Mandi Prices</button>
+    <button class="nav-link" onclick="gotoSection('reg-sec')">Register</button>
+  </div>
+  <div class="nav-right">
+    <button class="lang-btn" id="langToggle" onclick="toggleLang()">हिंदी</button>
+    <button class="nav-login" onclick="openModal('loginModal')">Login</button>
+    <button class="nav-register" onclick="gotoSection('reg-sec')">Register Free →</button>
+  </div>
+  <button class="hamburger" onclick="toggleMob()"><i class="fas fa-bars"></i></button>
+</nav>
+
+<!-- MOBILE NAV -->
+<div class="mob-nav" id="mobNav">
+  <a onclick="gotoSection('hero');toggleMob()">🏠 Home</a>
+  <a onclick="gotoSection('dashboard');toggleMob()">📊 Dashboard</a>
+  <a onclick="gotoSection('schemes-sec');toggleMob()">📋 Schemes</a>
+  <a onclick="gotoSection('advisory-sec');toggleMob()">🌾 Advisory</a>
+  <a onclick="gotoSection('mandi-sec');toggleMob()">💹 Mandi Prices</a>
+  <a onclick="gotoSection('reg-sec');toggleMob()">✍️ Register</a>
+  <a onclick="openModal('loginModal');toggleMob()">🔐 Login</a>
+</div>
+
+<!-- HERO -->
+<section id="hero" class="hero">
+  <div class="hero-noise"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="ticker-bar">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+  <div class="hero-body">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-eyebrow"><span></span> Live Portal — India's Smartest Agri Platform</div>
+        <h1>Empowering <em>Farmers</em> Through Smart Governance</h1>
+        <p class="hero-desc" id="heroDesc">A unified digital platform connecting 1.4 crore farmers to government schemes, real-time advisories, and market intelligence — secure, accessible, impactful.</p>
+        <div class="hero-ctas">
+          <button class="cta-primary" onclick="gotoSection('reg-sec')"><i class="fas fa-user-plus"></i> Register as Farmer</button>
+          <button class="cta-secondary" onclick="gotoSection('dashboard')"><i class="fas fa-chart-line"></i> View Dashboard</button>
+        </div>
+        <div class="hero-trust">
+          <div class="trust-avatars">
+            <div class="trust-av">RK</div><div class="trust-av">SM</div><div class="trust-av">PA</div><div class="trust-av">VJ</div>
+          </div>
+          <div class="trust-text"><b>1.42 Crore+</b> farmers already registered</div>
+        </div>
+      </div>
+      <div class="hero-cards">
+        <div class="hcard" onclick="gotoSection('dashboard')">
+          <div class="hcard-icon">👨‍🌾</div>
+          <div class="hcard-num" id="hc1">—</div>
+          <div class="hcard-label">Farmers Registered</div>
+          <i class="fas fa-arrow-up-right hcard-arrow"></i>
+        </div>
+        <div class="hcard" onclick="gotoSection('schemes-sec')">
+          <div class="hcard-icon">📋</div>
+          <div class="hcard-num" id="hc2">—</div>
+          <div class="hcard-label">Active Schemes</div>
+          <i class="fas fa-arrow-up-right hcard-arrow"></i>
+        </div>
+        <div class="hcard" onclick="gotoSection('dashboard')">
+          <div class="hcard-icon">💰</div>
+          <div class="hcard-num" id="hc3">—</div>
+          <div class="hcard-label">Funds Disbursed</div>
+          <i class="fas fa-arrow-up-right hcard-arrow"></i>
+        </div>
+        <div class="hcard" onclick="gotoSection('mandi-sec')">
+          <div class="hcard-icon">📈</div>
+          <div class="hcard-num" id="hc4">—</div>
+          <div class="hcard-label">States Covered</div>
+          <i class="fas fa-arrow-up-right hcard-arrow"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<div class="section">
+  <div class="sec-label"><i class="fas fa-star"></i> Core Modules</div>
+  <div class="sec-title" id="featTitle">Everything a Farmer Needs</div>
+  <div class="sec-sub" id="featSub">One portal. All services. From subsidies to soil health — available 24/7 in your language.</div>
+  <div class="features-grid">
+    <div class="feat-card" onclick="gotoSection('schemes-sec')">
+      <span class="feat-badge badge-live">● Live</span>
+      <div class="feat-icon">💸</div>
+      <h3>Government Schemes</h3>
+      <p>Browse and apply for PM-KISAN, Fasal Bima, KCC, and 52+ active central & state schemes.</p>
+      <div class="feat-bottom">
+        <div class="feat-action">Apply Now <i class="fas fa-arrow-right"></i></div>
+        <div class="feat-users">52 active</div>
+      </div>
+    </div>
+    <div class="feat-card" onclick="gotoSection('advisory-sec')">
+      <span class="feat-badge badge-new">Real-time</span>
+      <div class="feat-icon">🌦️</div>
+      <h3>Weather & Advisory</h3>
+      <p>Live weather alerts, pest advisories, sowing calendars, and AI crop recommendations.</p>
+      <div class="feat-bottom">
+        <div class="feat-action">View Advisory <i class="fas fa-arrow-right"></i></div>
+        <div class="feat-users">28 states</div>
+      </div>
+    </div>
+    <div class="feat-card" onclick="gotoSection('dashboard')">
+      <span class="feat-badge badge-live">● Live</span>
+      <div class="feat-icon">📊</div>
+      <h3>Analytics Dashboard</h3>
+      <p>Real-time data on crop production, market prices, scheme enrollment across all states.</p>
+      <div class="feat-bottom">
+        <div class="feat-action">Open Dashboard <i class="fas fa-arrow-right"></i></div>
+        <div class="feat-users">Updated hourly</div>
+      </div>
+    </div>
+    <div class="feat-card" onclick="gotoSection('reg-sec')">
+      <span class="feat-badge badge-new">Free</span>
+      <div class="feat-icon">🪪</div>
+      <h3>Farmer Registration</h3>
+      <p>Aadhar-verified registration for access to all portal features and direct benefit transfers.</p>
+      <div class="feat-bottom">
+        <div class="feat-action">Register Free <i class="fas fa-arrow-right"></i></div>
+        <div class="feat-users">2 min process</div>
+      </div>
+    </div>
+    <div class="feat-card" onclick="showToast('🌱 Soil Health module loading...','info')">
+      <span class="feat-badge badge-new">New</span>
+      <div class="feat-icon">🧪</div>
+      <h3>Soil Health Card</h3>
+      <p>Digital soil health reports with NPK analysis, pH levels, and fertilizer recommendations.</p>
+      <div class="feat-bottom">
+        <div class="feat-action">Check Soil <i class="fas fa-arrow-right"></i></div>
+        <div class="feat-users">Free testing</div>
+      </div>
+    </div>
+    <div class="feat-card" onclick="gotoSection('mandi-sec')">
+      <span class="feat-badge badge-live">● Live</span>
+      <div class="feat-icon">🏪</div>
+      <h3>Mandi Prices</h3>
+      <p>Live market prices from 3,000+ mandis. Compare rates and maximize your crop value.</p>
+      <div class="feat-bottom">
+        <div class="feat-action">View Prices <i class="fas fa-arrow-right"></i></div>
+        <div class="feat-users">3,000+ mandis</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- IMPACT STRIP -->
+<div class="impact-strip">
+  <div class="impact-inner">
+    <div class="sec-label" style="background:rgba(52,192,90,0.15);color:var(--lime)"><i class="fas fa-chart-bar"></i> Impact Numbers</div>
+    <div class="sec-title" style="color:#fff">Real Impact, Real Numbers</div>
+    <div class="impact-grid">
+      <div class="impact-box" onclick="gotoSection('dashboard')">
+        <div class="impact-ic"><i class="fas fa-users"></i></div>
+        <div class="impact-num" data-target="14200000" data-fmt="crore">0</div>
+        <div class="impact-lbl">Farmers Registered</div>
+      </div>
+      <div class="impact-box" onclick="gotoSection('dashboard')">
+        <div class="impact-ic"><i class="fas fa-rupee-sign"></i></div>
+        <div class="impact-num" data-target="48000" data-fmt="k-cr">0</div>
+        <div class="impact-lbl">Crores Disbursed</div>
+      </div>
+      <div class="impact-box" onclick="gotoSection('mandi-sec')">
+        <div class="impact-ic"><i class="fas fa-map-marker-alt"></i></div>
+        <div class="impact-num" data-target="28" data-fmt="plain">0</div>
+        <div class="impact-lbl">States Covered</div>
+      </div>
+      <div class="impact-box" onclick="gotoSection('schemes-sec')">
+        <div class="impact-ic"><i class="fas fa-file-alt"></i></div>
+        <div class="impact-num" data-target="52" data-fmt="plain">0</div>
+        <div class="impact-lbl">Active Schemes</div>
+      </div>
+      <div class="impact-box" onclick="showToast('🌐 Viewing village coverage map...','info')">
+        <div class="impact-ic"><i class="fas fa-tractor"></i></div>
+        <div class="impact-num" data-target="6800" data-fmt="plain">0</div>
+        <div class="impact-lbl">Villages Connected</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dash-section" id="dashboard">
+  <div class="dash-inner">
+    <div class="sec-label"><i class="fas fa-chart-line"></i> Live Analytics</div>
+    <div class="sec-title">Real-Time Dashboard</div>
+    <div class="sec-sub">Monitor crop production, scheme enrollment, and farmer activity across India.</div>
+    <div class="dash-controls">
+      <select class="dash-select" onchange="updateCharts(this.value)" id="stateFilter">
+        <option value="all">All States</option>
+        <option value="up">Uttar Pradesh</option>
+        <option value="mh">Maharashtra</option>
+        <option value="mp">Madhya Pradesh</option>
+        <option value="rj">Rajasthan</option>
+        <option value="cg">Chhattisgarh</option>
+        <option value="pb">Punjab</option>
+        <option value="hr">Haryana</option>
+        <option value="bi">Bihar</option>
+      </select>
+      <select class="dash-select" onchange="updateCharts()">
+        <option>All Crops</option>
+        <option>Wheat</option><option>Rice</option><option>Cotton</option>
+        <option>Sugarcane</option><option>Maize</option><option>Soybean</option>
+      </select>
+      <select class="dash-select" onchange="updateCharts()">
+        <option>FY 2024-25</option><option>FY 2023-24</option><option>FY 2022-23</option>
+      </select>
+      <button class="dash-btn" onclick="refreshDash()"><i class="fas fa-sync-alt"></i> Refresh</button>
+      <button class="dash-btn" style="background:var(--saffron);color:var(--forest)" onclick="exportDash()"><i class="fas fa-download"></i> Export</button>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi" onclick="showToast('👨‍🌾 Total 1.42 Crore farmers registered across 28 states','info')">
+        <div class="kpi-top"><div class="kpi-label">Farmers Online</div><div class="kpi-icon"><i class="fas fa-users"></i></div></div>
+        <div class="kpi-val">1.42 Cr</div>
+        <div class="kpi-delta">▲ 12.4% this month</div>
+      </div>
+      <div class="kpi" onclick="showToast('💰 ₹48,000 Crore disbursed as direct benefit transfer','info')">
+        <div class="kpi-top"><div class="kpi-label">Funds Disbursed</div><div class="kpi-icon"><i class="fas fa-rupee-sign"></i></div></div>
+        <div class="kpi-val">₹48K Cr</div>
+        <div class="kpi-delta">▲ 8.2% YoY</div>
+      </div>
+      <div class="kpi" onclick="gotoSection('schemes-sec')">
+        <div class="kpi-top"><div class="kpi-label">Active Schemes</div><div class="kpi-icon"><i class="fas fa-file-alt"></i></div></div>
+        <div class="kpi-val">52</div>
+        <div class="kpi-delta">▲ 4 new this year</div>
+      </div>
+      <div class="kpi" onclick="showToast('✅ Portal uptime maintained at 98.6% — System healthy','success')">
+        <div class="kpi-top"><div class="kpi-label">Portal Uptime</div><div class="kpi-icon"><i class="fas fa-server"></i></div></div>
+        <div class="kpi-val">98.6%</div>
+        <div class="kpi-delta">▲ System Healthy</div>
+      </div>
+    </div>
+    <div class="charts-row">
+      <div class="chart-box">
+        <div class="chart-box-title">
+          Monthly Crop Production (Lakh MT)
+          <span class="chart-tag" onclick="updateCharts()">Update ↻</span>
+        </div>
+        <canvas id="prodChart" height="220"></canvas>
+      </div>
+      <div class="chart-box">
+        <div class="chart-box-title">
+          Scheme Distribution
+          <span class="chart-tag" onclick="showToast('📊 Detailed scheme report opening...','info')">Full Report</span>
+        </div>
+        <canvas id="schemeChart" height="220"></canvas>
+      </div>
+    </div>
+    <div class="chart-box" style="margin-top:16px">
+      <div class="chart-box-title">
+        Farmer Registrations — Last 12 Months
+        <span class="chart-tag" onclick="exportDash()">Export CSV</span>
+      </div>
+      <canvas id="regChart" height="100"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- SCHEMES -->
+<div id="schemes-sec">
+  <div class="schemes-wrap">
+    <div class="sec-label"><i class="fas fa-hand-holding-usd"></i> Government Schemes</div>
+    <div class="sec-title">Apply for Schemes</div>
+    <div class="sec-sub">Browse all 52 active central & state government schemes. Apply in under 2 minutes.</div>
+    <div class="schemes-toolbar">
+      <div class="search-wrap">
+        <i class="fas fa-search"></i>
+        <input class="scheme-search" placeholder="Search schemes by name, benefit, category..." oninput="filterSchemes(this.value)" id="schemeSearch">
+      </div>
+      <button class="filter-pill active" onclick="filterCat('all',this)">All</button>
+      <button class="filter-pill" onclick="filterCat('subsidy',this)">Subsidy</button>
+      <button class="filter-pill" onclick="filterCat('insurance',this)">Insurance</button>
+      <button class="filter-pill" onclick="filterCat('credit',this)">Credit</button>
+      <button class="filter-pill" onclick="filterCat('irrigation',this)">Irrigation</button>
+      <div class="schemes-count" id="schemesCount">Showing 6 schemes</div>
+    </div>
+    <div class="schemes-grid" id="schemesGrid"></div>
+  </div>
+</div>
+
+<!-- ADVISORY -->
+<div id="advisory-sec" class="advisory-wrap">
+  <div class="advisory-inner">
+    <div class="sec-label"><i class="fas fa-leaf"></i> Smart Advisory</div>
+    <div class="sec-title">Crop & Weather Advisory</div>
+    <div class="sec-sub">Real-time weather, pest alerts, soil health monitoring, and AI crop recommendations.</div>
+    <div class="advisory-grid">
+      <div>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <input id="weatherCityInput" placeholder="Enter city (e.g. Raipur, Pune...)"
+            style="flex:1;background:#fff;border:1.5px solid var(--line);border-radius:9px;padding:9px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;outline:none;transition:all 0.2s;color:var(--ink);"
+            onkeydown="if(event.key==='Enter')fetchWeather(this.value)"
+            onfocus="this.style.borderColor='var(--emerald)'" onblur="this.style.borderColor='var(--line)'">
+          <button onclick="fetchWeather(document.getElementById('weatherCityInput').value)"
+            style="background:var(--forest);color:#fff;border:none;border-radius:9px;padding:9px 16px;font-weight:700;cursor:pointer;font-family:'Bricolage Grotesque',sans-serif;font-size:0.85rem;white-space:nowrap;transition:background 0.2s"
+            onmouseover="this.style.background='var(--emerald)'" onmouseout="this.style.background='var(--forest)'">
+            <i class="fas fa-search"></i> Get Weather
+          </button>
+        </div>
+        <div class="weather-card" id="weatherCard">
+          <div class="wc-top">
+            <div>
+              <div class="wc-location" id="wcLocation"><i class="fas fa-map-marker-alt"></i> <span id="wcCity">Loading...</span></div>
+              <div class="wc-temp" id="wcTemp">--°C</div>
+              <div class="wc-cond" id="wcCond">Fetching weather data...</div>
+            </div>
+            <div class="wc-icon" id="wcIcon"><i class="fas fa-cloud-sun"></i></div>
+          </div>
+          <div class="wc-row">
+            <div class="wc-stat"><div class="v" id="wcHumidity">--%</div><div class="l">Humidity</div></div>
+            <div class="wc-stat"><div class="v" id="wcWind">-- km/h</div><div class="l">Wind</div></div>
+            <div class="wc-stat"><div class="v" id="wcFeels">--°C</div><div class="l">Feels Like</div></div>
+            <div class="wc-stat"><div class="v" id="wcVis">-- km</div><div class="l">Visibility</div></div>
+          </div>
+          <div class="wc-forecast" style="margin-top:16px" id="wcForecast">
+            <div class="wc-day"><div class="day">--</div><div>⏳</div><div class="temp">--</div></div>
+            <div class="wc-day"><div class="day">--</div><div>⏳</div><div class="temp">--</div></div>
+            <div class="wc-day"><div class="day">--</div><div>⏳</div><div class="temp">--</div></div>
+            <div class="wc-day"><div class="day">--</div><div>⏳</div><div class="temp">--</div></div>
+            <div class="wc-day"><div class="day">--</div><div>⏳</div><div class="temp">--</div></div>
+          </div>
+        </div>
+        <div class="alert-list" style="margin-top:14px">
+          <div class="alert-item" onclick="showToast('🌿 Full wheat rust advisory sent to your mobile','success')">
+            <div class="alert-dot dot-warn">⚠️</div>
+            <div class="alert-body">
+              <h4>Wheat Rust Alert — High Risk</h4>
+              <p>High humidity conditions. Fungicide spray recommended within 48 hrs for wheat crops.</p>
+              <div class="al-time">Today, 08:42 AM • IMD + ICAR Advisory</div>
+            </div>
+          </div>
+          <div class="alert-item" onclick="showToast('💧 Irrigation schedule optimized for your land size','success')">
+            <div class="alert-dot dot-info">💧</div>
+            <div class="alert-body">
+              <h4>Irrigation Advisory</h4>
+              <p>Soil moisture below optimal for rice paddies. Schedule irrigation in 2 days.</p>
+              <div class="al-time">Today, 06:15 AM • CWWG Advisory</div>
+            </div>
+          </div>
+          <div class="alert-item" onclick="showToast('🪲 Pest management guide downloaded to your profile','success')">
+            <div class="alert-dot dot-danger">🦟</div>
+            <div class="alert-body">
+              <h4>Pink Bollworm Alert — Cotton</h4>
+              <p>Moderate infestation risk in your district. Deploy pheromone traps immediately.</p>
+              <div class="al-time">Yesterday, 4:30 PM • NCIPM Alert</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="crop-advisor">
+          <h3>🌾 AI Crop Advisor</h3>
+          <div class="crop-tabs">
+            <button class="crop-tab active" onclick="selectCrop('Wheat',this)">🌾 Wheat</button>
+            <button class="crop-tab" onclick="selectCrop('Rice',this)">🍚 Rice</button>
+            <button class="crop-tab" onclick="selectCrop('Cotton',this)">🪴 Cotton</button>
+            <button class="crop-tab" onclick="selectCrop('Maize',this)">🌽 Maize</button>
+            <button class="crop-tab" onclick="selectCrop('Sugarcane',this)">🎋 Sugarcane</button>
+            <button class="crop-tab" onclick="selectCrop('Soybean',this)">🫘 Soybean</button>
+          </div>
+          <div class="crop-advice-box" id="cropAdvBox">
+            <strong>🌾 Wheat Advisory:</strong> Optimal sowing window: Nov 1–Nov 20. Apply DAP 50 kg/acre at sowing. Top-dress urea 25 kg/acre at crown root stage. Expected yield: 18–22 quintal/acre. Current MSP: <strong>₹2,275/quintal</strong>. Market trend: ↑ Rising.
+          </div>
+          <button style="width:100%;margin-top:10px" class="btn-apply" onclick="showToast('📱 Full advisory SMS sent to your registered mobile','success')">
+            <i class="fas fa-mobile-alt"></i> Get Full Advisory on Mobile
+          </button>
+        </div>
+        <div class="crop-advisor" style="margin-top:16px">
+          <h3>🧪 Soil Health Index <span style="font-size:0.75rem;color:var(--muted);font-weight:400;font-family:'JetBrains Mono',monospace">— Plot ID: SH-2024-4829</span></h3>
+          <div class="soil-rows">
+            <div class="soil-row">
+              <div class="soil-lbl">Nitrogen</div>
+              <div class="soil-track" onclick="showToast('🟢 Nitrogen: 68% — Good level. No immediate action needed.','success')"><div class="soil-fill" style="width:0%;background:#22c55e" data-w="68"></div></div>
+              <div class="soil-val">68%</div>
+            </div>
+            <div class="soil-row">
+              <div class="soil-lbl">Phosphorus</div>
+              <div class="soil-track" onclick="showToast('🟡 Phosphorus: 45% — Low. Apply SSP 20kg/acre.','info')"><div class="soil-fill" style="width:0%;background:#f59e0b" data-w="45"></div></div>
+              <div class="soil-val">45%</div>
+            </div>
+            <div class="soil-row">
+              <div class="soil-lbl">Potassium</div>
+              <div class="soil-track" onclick="showToast('🔵 Potassium: 81% — Excellent level.','success')"><div class="soil-fill" style="width:0%;background:#3b82f6" data-w="81"></div></div>
+              <div class="soil-val">81%</div>
+            </div>
+            <div class="soil-row">
+              <div class="soil-lbl">pH Level</div>
+              <div class="soil-track" onclick="showToast('🟣 pH 6.8 — Optimal for most crops.','success')"><div class="soil-fill" style="width:0%;background:#a855f7" data-w="72"></div></div>
+              <div class="soil-val">6.8</div>
+            </div>
+            <div class="soil-row">
+              <div class="soil-lbl">Organic C</div>
+              <div class="soil-track" onclick="showToast('⚠️ Organic Carbon: 38% — Low. Add FYM 5 tons/acre.','info')"><div class="soil-fill" style="width:0%;background:#ef4444" data-w="38"></div></div>
+              <div class="soil-val">38%</div>
+            </div>
+          </div>
+          <button style="width:100%;margin-top:14px" class="btn-apply" onclick="showToast('📄 Soil Health Card PDF downloaded successfully','success')">
+            <i class="fas fa-download"></i> Download Soil Health Card (PDF)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MANDI PRICES -->
+<div id="mandi-sec" class="mandi-section">
+  <div class="sec-label"><i class="fas fa-store"></i> Market Prices</div>
+  <div class="sec-title">Live Mandi Prices</div>
+  <div class="sec-sub">Real-time prices from 3,000+ mandis across India. Updated every hour.</div>
+  <div style="display:flex;gap:12px;margin-bottom:0;flex-wrap:wrap">
+    <select class="dash-select" onchange="renderMandi(this.value)">
+      <option value="all">All States</option><option>Chhattisgarh</option><option>Madhya Pradesh</option><option>Uttar Pradesh</option><option>Punjab</option>
+    </select>
+    <select class="dash-select" onchange="renderMandi()">
+      <option>All Crops</option><option>Wheat</option><option>Rice</option><option>Cotton</option><option>Maize</option>
+    </select>
+    <button class="dash-btn" onclick="renderMandi();showToast('🔄 Prices refreshed — Last updated just now','success')"><i class="fas fa-sync-alt"></i> Refresh Prices</button>
+    <button class="dash-btn" style="background:var(--saffron);color:var(--forest)" onclick="showToast('📊 Price report exported as CSV','success')"><i class="fas fa-download"></i> Export</button>
+  </div>
+  <div class="mandi-table-wrap">
+    <table class="mandi-table" id="mandiTable">
+      <thead><tr>
+        <th>Crop</th><th>Mandi / State</th><th>Modal Price (₹/q)</th><th>MSP (₹/q)</th><th>Min–Max</th><th>Trend</th><th>Action</th>
+      </tr></thead>
+      <tbody id="mandiBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div id="reg-sec">
+  <div class="reg-wrap">
+    <div class="reg-grid">
+      <div class="reg-left">
+        <div class="sec-label"><i class="fas fa-user-plus"></i> Farmer Registration</div>
+        <h2>Join 1.42 Crore Registered Farmers</h2>
+        <p>Register once. Access all government schemes, subsidies, advisories, and market prices — completely free, forever.</p>
+        <div class="reg-steps">
+          <div class="reg-step step-done">
+            <div class="step-circle"><i class="fas fa-check"></i></div>
+            <div class="step-info"><h4>Fill Basic Details</h4><p>Name, Aadhar, mobile, land information</p></div>
+          </div>
+          <div class="reg-step">
+            <div class="step-circle">2</div>
+            <div class="step-info"><h4>Aadhar OTP Verification</h4><p>Instant verification via Aadhar-linked mobile</p></div>
+          </div>
+          <div class="reg-step">
+            <div class="step-circle">3</div>
+            <div class="step-info"><h4>Profile Activated</h4><p>Unique Farmer ID + access to all services</p></div>
+          </div>
+          <div class="reg-step">
+            <div class="step-circle">4</div>
+            <div class="step-info"><h4>Apply for Schemes</h4><p>Browse and apply with one click</p></div>
+          </div>
+        </div>
+      </div>
+      <div class="reg-form">
+        <div class="form-title"><span>📝</span> Farmer Registration Form</div>
+        <div class="form-grid2">
+          <div class="field" id="fld-name">
+            <label>Full Name *</label>
+            <input type="text" placeholder="As per Aadhar card" id="r-name">
+            <span class="err">Name is required</span>
+          </div>
+          <div class="field" id="fld-aadhar">
+            <label>Aadhar Number *</label>
+            <input type="text" placeholder="XXXX XXXX XXXX" maxlength="14" id="r-aadhar" oninput="fmtAadhar(this)">
+            <span class="err">Valid 12-digit Aadhar required</span>
+          </div>
+          <div class="field" id="fld-mobile">
+            <label>Mobile Number *</label>
+            <input type="tel" placeholder="10-digit mobile" maxlength="10" id="r-mobile">
+            <span class="err">Valid 10-digit mobile required</span>
+          </div>
+          <div class="field">
+            <label>Date of Birth</label>
+            <input type="date" id="r-dob">
+          </div>
+          <div class="field" id="fld-state">
+            <label>State *</label>
+            <select id="r-state">
+              <option value="">Select State</option>
+              <option>Chhattisgarh</option><option>Uttar Pradesh</option><option>Maharashtra</option>
+              <option>Madhya Pradesh</option><option>Rajasthan</option><option>Punjab</option>
+              <option>Haryana</option><option>Bihar</option><option>West Bengal</option><option>Odisha</option>
+            </select>
+            <span class="err">Please select your state</span>
+          </div>
+          <div class="field" id="fld-district">
+            <label>District *</label>
+            <input type="text" placeholder="Enter your district" id="r-district">
+            <span class="err">District is required</span>
+          </div>
+          <div class="field">
+            <label>Land Area (Acres)</label>
+            <input type="number" placeholder="e.g. 3.5" id="r-land" min="0" step="0.5">
+          </div>
+          <div class="field">
+            <label>Primary Crop</label>
+            <select id="r-crop">
+              <option>Wheat</option><option>Rice</option><option>Cotton</option>
+              <option>Sugarcane</option><option>Maize</option><option>Soybean</option><option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-weight:400;text-transform:none;letter-spacing:0;font-size:0.82rem;color:var(--muted)">
+            <input type="checkbox" id="r-consent" style="margin-top:2px;width:16px;height:16px;flex-shrink:0">
+            I consent to Aadhar-based eKYC verification and agree to the Terms of Use and Privacy Policy of KrishiGov Portal.
+          </label>
+        </div>
+        <button class="submit-btn" onclick="submitReg()"><i class="fas fa-shield-alt"></i> Verify & Register with OTP</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TRACKER -->
+<div class="tracker-wrap">
+  <div class="tracker-inner">
+    <div class="sec-label" style="background:rgba(245,166,35,0.15);color:var(--saffron)"><i class="fas fa-search"></i> Application Tracker</div>
+    <div class="sec-title" style="color:#fff">Track Your Application</div>
+    <div class="tracker-controls">
+      <input class="tracker-input" placeholder="Enter Application ID (e.g. APP-847291)" id="trackerID" style="width:300px">
+      <input class="tracker-input" placeholder="Registered Mobile Number" id="trackerMob" style="width:220px">
+      <button class="tracker-search-btn" onclick="trackApp()"><i class="fas fa-search"></i> Track Status</button>
+    </div>
+    <div class="tracker-steps">
+      <div class="t-step done" onclick="showToast('✅ Application submitted on 12 Feb 2025','success')">
+        <div class="t-circle"><i class="fas fa-check"></i></div>
+        <div class="t-label">Submitted</div>
+      </div>
+      <div class="t-step done" onclick="showToast('✅ Aadhar & land records verified on 14 Feb 2025','success')">
+        <div class="t-circle"><i class="fas fa-check"></i></div>
+        <div class="t-label">Verified</div>
+      </div>
+      <div class="t-step active" onclick="showToast('⏳ Application under review by district office since 16 Feb','info')">
+        <div class="t-circle"><i class="fas fa-clock"></i></div>
+        <div class="t-label">Under Review</div>
+      </div>
+      <div class="t-step pending" onclick="showToast('🔒 Approval pending — Expected by 28 Feb 2025','info')">
+        <div class="t-circle"><i class="fas fa-stamp"></i></div>
+        <div class="t-label">Approved</div>
+      </div>
+      <div class="t-step pending" onclick="showToast('💸 Disbursement will be made after approval','info')">
+        <div class="t-circle"><i class="fas fa-rupee-sign"></i></div>
+        <div class="t-label">Disbursed</div>
+      </div>
+    </div>
+    <div class="tracker-detail">
+      <div class="td-item"><h5>Application ID</h5><p>APP-847291</p></div>
+      <div class="td-item"><h5>Scheme Name</h5><p>PM-KISAN</p></div>
+      <div class="td-item"><h5>Submitted On</h5><p>12 Feb 2025</p></div>
+      <div class="td-item"><h5>Expected By</h5><p>28 Feb 2025</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-top">
+      <div>
+        <div class="ft-logo" onclick="gotoSection('hero')">Krishi<b>Gov</b></div>
+        <div class="ft-desc">India's Smart Agriculture E-Governance Portal — connecting 1.4 crore farmers to government schemes, real-time advisories, and market intelligence.</div>
+        <div class="ft-social">
+          <div class="soc" onclick="showToast('Opening Twitter / X...','info')"><i class="fab fa-twitter"></i></div>
+          <div class="soc" onclick="showToast('Opening Facebook...','info')"><i class="fab fa-facebook-f"></i></div>
+          <div class="soc" onclick="showToast('Opening YouTube...','info')"><i class="fab fa-youtube"></i></div>
+          <div class="soc" onclick="showToast('Opening Telegram Helpline...','info')"><i class="fab fa-telegram"></i></div>
+          <div class="soc" onclick="showToast('Opening Instagram...','info')"><i class="fab fa-instagram"></i></div>
+        </div>
+      </div>
+      <div class="ft-col">
+        <h4>Quick Access</h4>
+        <div class="ft-links">
+          <a onclick="gotoSection('hero')">Home</a>
+          <a onclick="gotoSection('dashboard')">Live Dashboard</a>
+          <a onclick="gotoSection('schemes-sec')">All Schemes</a>
+          <a onclick="gotoSection('advisory-sec')">Weather Advisory</a>
+          <a onclick="gotoSection('mandi-sec')">Mandi Prices</a>
+          <a onclick="gotoSection('reg-sec')">Register Free</a>
+        </div>
+      </div>
+      <div class="ft-col">
+        <h4>Top Schemes</h4>
+        <div class="ft-links">
+          <a onclick="openSchemeById(1)">PM-KISAN</a>
+          <a onclick="openSchemeById(2)">Fasal Bima Yojana</a>
+          <a onclick="openSchemeById(3)">Kisan Credit Card</a>
+          <a onclick="openSchemeById(4)">PM Krishi Sinchai</a>
+          <a onclick="openSchemeById(5)">Soil Health Card</a>
+          <a onclick="openSchemeById(6)">eNAM Portal</a>
+        </div>
+      </div>
+      <div class="ft-col">
+        <h4>Support</h4>
+        <div class="ft-links">
+          <a onclick="showToast('📖 Help Center opening...','info')">Help Center</a>
+          <a onclick="showToast('❓ FAQ page loading...','info')">FAQ</a>
+          <a onclick="showToast('🔒 Privacy Policy opening...','info')">Privacy Policy</a>
+          <a onclick="showToast('📄 Terms of Use opening...','info')">Terms of Use</a>
+          <a onclick="showToast('📋 RTI information loading...','info')">RTI</a>
+          <a onclick="showToast('♿ Accessibility guide loading...','info')">Accessibility</a>
+        </div>
+        <div style="margin-top:20px">
+          <button class="helpline-btn" onclick="showToast('📞 Calling Kisan Helpline 1800-180-1551...','success')">
+            <i class="fas fa-phone-alt"></i> 1800-180-1551 (Free)
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 KrishiGov Portal | Ministry of Agriculture & Farmers Welfare, Government of India</span>
+      <span style="display:flex;align-items:center;gap:6px">Made with ❤️ for Indian Farmers <span style="color:var(--saffron)">🌾</span></span>
+    </div>
+  </div>
+</footer>
+
+<!-- CHATBOT -->
+<button id="chatbot-fab" onclick="toggleChat()">
+  <i class="fas fa-comments"></i>
+  <div class="fab-badge">3</div>
+</button>
+<div id="chat-win">
+  <div class="chat-head">
+    <div class="chat-av">🌾</div>
+    <div>
+      <div class="chat-name">Krishi AI Assistant</div>
+      <div class="chat-online">Online — Replies instantly</div>
+    </div>
+    <button class="chat-x" onclick="toggleChat()"><i class="fas fa-times"></i></button>
+  </div>
+  <div class="chat-msgs" id="chatMsgs">
+    <div class="bubble bot">👋 Jai Kisan! I'm your AI farming assistant. How can I help you today?</div>
+    <div class="bubble bot">You can ask me about schemes, weather, soil health, mandi prices, or application status.</div>
+  </div>
+  <div class="quick-btns">
+    <button class="q-btn" onclick="sendQuick('PM-KISAN apply')">PM-KISAN</button>
+    <button class="q-btn" onclick="sendQuick('check application status')">My Status</button>
+    <button class="q-btn" onclick="sendQuick('soil health advice')">Soil Health</button>
+    <button class="q-btn" onclick="sendQuick('mandi price today')">Mandi Price</button>
+  </div>
+  <div class="chat-bar">
+    <input class="chat-inp" id="chatInput" placeholder="Type your question..." onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="chat-send" onclick="sendChat()"><i class="fas fa-paper-plane"></i></button>
+  </div>
+</div>
+
+<!-- WA -->
+<a id="wa" href="https://wa.me/918001801551" target="_blank" title="WhatsApp Kisan Helpline"><i class="fab fa-whatsapp"></i></a>
+
+<!-- LOGIN MODAL -->
+<div class="overlay" id="loginModal" onclick="if(event.target===this)closeModal('loginModal')">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('loginModal')"><i class="fas fa-times"></i></button>
+    <div class="modal-tabs">
+      <button class="m-tab active" onclick="switchTab('farmer',this)">Farmer Login</button>
+      <button class="m-tab" onclick="switchTab('admin',this)">Admin Login</button>
+    </div>
+    <div id="farmerLogin">
+      <h2>Welcome Back 👋</h2>
+      <p>Enter your Aadhar number to get an OTP for secure login.</p>
+      <div id="loginStep1">
+        <div class="field"><label>Aadhar Number *</label><input class="field input" id="l-aadhar" placeholder="XXXX XXXX XXXX" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;width:100%;outline:none;transition:all 0.2s;" maxlength="14" oninput="fmtAadhar(this)"></div>
+        <div class="field"><label>Registered Mobile *</label><input id="l-mobile" placeholder="10-digit mobile" maxlength="10" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;width:100%;outline:none;transition:all 0.2s;"></div>
+        <button class="submit-btn" onclick="sendOTP()"><i class="fas fa-mobile-alt"></i> Send OTP</button>
+      </div>
+      <div id="loginStep2" style="display:none">
+        <div class="otp-box">
+          <div class="otp-code" id="otpDisplay">------</div>
+          <div class="otp-hint">Demo OTP — Use this code to verify</div>
+        </div>
+        <div class="field"><label>Enter OTP *</label><input id="l-otp" placeholder="6-digit OTP" maxlength="6" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;width:100%;outline:none;letter-spacing:6px;font-family:'JetBrains Mono',monospace;font-size:1.2rem;text-align:center;"></div>
+        <button class="submit-btn" onclick="verifyOTP()"><i class="fas fa-check-circle"></i> Verify & Login</button>
+        <p style="text-align:center;margin-top:12px;font-size:0.78rem;color:var(--muted)">Didn't receive? <button onclick="sendOTP()" style="background:none;border:none;color:var(--emerald);cursor:pointer;font-weight:700;font-size:0.78rem">Resend OTP</button></p>
+      </div>
+      <p style="text-align:center;margin-top:16px;font-size:0.8rem;color:var(--muted)">New farmer? <button onclick="closeModal('loginModal');gotoSection('reg-sec')" style="background:none;border:none;color:var(--emerald);cursor:pointer;font-weight:700;font-family:'Bricolage Grotesque',sans-serif">Register here →</button></p>
+    </div>
+    <div id="adminLogin" style="display:none">
+      <h2>Admin Portal</h2>
+      <p>Secure login for authorized government officials only.</p>
+      <div class="field"><label>Username</label><input id="adm-user" placeholder="admin@krishigov.gov.in" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;width:100%;outline:none;"></div>
+      <div class="field"><label>Password</label><input type="password" id="adm-pass" placeholder="••••••••" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;width:100%;outline:none;"></div>
+      <button class="submit-btn" onclick="adminLogin()"><i class="fas fa-lock"></i> Login to Admin Dashboard</button>
+    </div>
+  </div>
+</div>
+
+<!-- APPLY MODAL -->
+<div class="overlay" id="applyModal" onclick="if(event.target===this)closeModal('applyModal')">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('applyModal')"><i class="fas fa-times"></i></button>
+    <div id="applyForm">
+      <h2 id="applyTitle">Apply for Scheme</h2>
+      <p id="applyDesc">Fill in your details to apply.</p>
+      <div class="field"><label>Aadhar / Farmer ID *</label><input id="ap-aadhar" placeholder="Your Aadhar number" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;width:100%;outline:none;"></div>
+      <div class="field"><label>Bank Account Number *</label><input id="ap-bank" placeholder="For Direct Benefit Transfer" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;width:100%;outline:none;"></div>
+      <div class="field"><label>IFSC Code *</label><input id="ap-ifsc" placeholder="e.g. SBIN0001234" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:0.875rem;font-family:'Bricolage Grotesque',sans-serif;width:100%;outline:none;"></div>
+      <div class="field"><label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;font-weight:400;text-transform:none;letter-spacing:0;font-size:0.8rem;color:var(--muted)"><input type="checkbox" id="ap-decl" style="margin-top:2px;flex-shrink:0"> I declare all information is accurate and I meet eligibility criteria for this scheme.</label></div>
+      <button class="submit-btn" onclick="submitApplication()"><i class="fas fa-paper-plane"></i> Submit Application</button>
+    </div>
+    <div id="applySuccess" style="display:none">
+      <div class="success-screen">
+        <div class="success-icon">✅</div>
+        <h3>Application Submitted!</h3>
+        <p>Your application has been received. You'll get an SMS update on your registered mobile.</p>
+        <div class="ref-code" id="refCode" onclick="showToast('📋 Reference ID copied to clipboard','success')">APP-000000</div>
+        <p style="font-size:0.8rem;color:var(--muted)">Click above to copy your reference ID</p>
+        <button class="submit-btn" style="margin-top:16px" onclick="gotoSection('tracker-wrap');closeModal('applyModal')">Track Application →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REG SUCCESS MODAL -->
+<div class="overlay" id="regSuccessModal" onclick="if(event.target===this)closeModal('regSuccessModal')">
+  <div class="modal">
+    <button class="modal-x" onclick="closeModal('regSuccessModal')"><i class="fas fa-times"></i></button>
+    <div id="regOTPStep">
+      <h2>Verify Your Mobile</h2>
+      <p>An OTP has been sent to your Aadhar-linked mobile number.</p>
+      <div class="otp-box">
+        <div class="otp-code" id="regOTPDisplay">------</div>
+        <div class="otp-hint">Demo OTP — Use this code to complete registration</div>
+      </div>
+      <div class="field"><label>Enter OTP *</label><input id="reg-otp" placeholder="6-digit OTP" maxlength="6" style="background:var(--cream);border:1.5px solid var(--line);border-radius:9px;padding:10px 14px;font-size:1.3rem;font-family:'JetBrains Mono',monospace;width:100%;outline:none;text-align:center;letter-spacing:8px;"></div>
+      <button class="submit-btn" onclick="verifyRegOTP()"><i class="fas fa-user-check"></i> Complete Registration</button>
+    </div>
+    <div id="regSuccessStep" style="display:none">
+      <div class="success-screen">
+        <div class="success-icon">🎉</div>
+        <h3>Registration Successful!</h3>
+        <p>Welcome to KrishiGov! Your farmer profile has been created. You can now apply for all government schemes.</p>
+        <div class="ref-code" id="farmerID" onclick="showToast('🆔 Farmer ID copied!','success')">KG-00000</div>
+        <p style="font-size:0.8rem;color:var(--muted)">Your unique Farmer ID — save this for future reference</p>
+        <button class="submit-btn" style="margin-top:16px" onclick="gotoSection('schemes-sec');closeModal('regSuccessModal')">Browse Schemes →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== JS FILES (order matters) ===== -->
+<script src="js/config.js"></script>       <!-- CONFIG + Supabase init -->
+<script src="js/data.js"></script>         <!-- Static data: schemes, mandi, chatbot KB -->
+<script src="js/ui.js"></script>           <!-- Toast, modal, scroll nav -->
+<script src="js/chatbot.js"></script>      <!-- Chatbot logic -->
+<script src="js/weather.js"></script>      <!-- OpenWeatherMap API -->
+<script src="js/charts.js"></script>       <!-- Chart.js dashboard -->
+<script src="js/schemes.js"></script>      <!-- Schemes render + apply -->
+<script src="js/mandi.js"></script>        <!-- Mandi prices render -->
+<script src="js/advisory.js"></script>     <!-- Crop advisory -->
+<script src="js/registration.js"></script> <!-- Farmer registration → Supabase -->
+<script src="js/auth.js"></script>         <!-- Login, OTP, admin, tracker -->
+<script src="js/main.js"></script>         <!-- App init, counters, nav, lang -->
+
+</body>
+</html>

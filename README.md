@@ -1,1 +1,0 @@
-# krishigov_ssh_074
