@@ -1,3 +1,7 @@
+*this is to inform you that this repo is just updated and 
+where SSSH is the new same file for the project with a proper structure
+and SSH1 is that old set of code 
+
 System Architecture
 The application follows a three-tier architecture:
 Client Layer – Browser-based frontend application
